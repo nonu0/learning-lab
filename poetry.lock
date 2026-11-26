@@ -56,6 +56,18 @@ files = [
 ]
 
 [[package]]
+name = "comtypes"
+version = "1.5.0"
+description = "Pure Python COM package"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "comtypes-1.5.0-py3-none-any.whl", hash = "sha256:c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"},
+    {file = "comtypes-1.5.0.tar.gz", hash = "sha256:831ddb867bc17bc89cac525b4f32132ebd4bef1ffe6432406ec9f5d858c1a122"},
+]
+
+[[package]]
 name = "fastapi"
 version = "0.142.2"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
@@ -465,6 +477,21 @@ files = [
 six = ">=1.5"
 
 [[package]]
+name = "pyvda"
+version = "0.6.0"
+description = "Python implementation of the VirtualDesktopAccessor for manipulating Windows 10 virtual desktops."
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "pyvda-0.6.0-py3-none-any.whl", hash = "sha256:c62e702044f8f8cbc0cdcaaedf5e0fc5c7b908d94153b681c9ed62634cc5031a"},
+    {file = "pyvda-0.6.0.tar.gz", hash = "sha256:0e840a84458a946812803c7353e161fafeae9776b76c4e2d358af5dc24df9229"},
+]
+
+[package.dependencies]
+comtypes = "*"
+
+[[package]]
 name = "six"
 version = "1.17.0"
 description = "Python 2 and 3 compatibility utilities"
@@ -556,4 +583,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14"
-content-hash = "3d7735c9970a4d9903cc1b852ace4f96b2fb987fd7f052f8598b39383247dac0"
+content-hash = "8bc87fcd986be594d94768c234fb476926af90d9d457a29f11cf612b76b47773"
