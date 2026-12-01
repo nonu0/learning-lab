@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siloët Photorealism Standard — NVIDIA FLIP & Babylon.js 9.35 Benchmark Map</title>
+<style>
+:root{
+  --bg:#090c0d; --panel:#111618; --panel2:#151b1d; --line:#293336;
+  --text:#f2f1eb; --muted:#9da7a7; --soft:#687373;
+  --green:#72e6b2; --yellow:#f1c96a; --red:#ee7b72; --blue:#7dc7ff; --purple:#c7a7ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 55% 20%,#172021 0,#090c0d 42%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.92em;background:#182123;padding:2px 5px;border-radius:4px;color:#e7d36f;border:1px solid #2b3638}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.top{height:74px;border-bottom:1px solid #202729;display:flex;align-items:center;padding:0 30px;gap:20px;position:sticky;top:0;background:rgba(9,12,13,.88);backdrop-filter:blur(14px);z-index:10}
+.crumb{font-size:12px;color:#849091;letter-spacing:.12em;text-transform:uppercase}.crumb b{color:#e9e8df;font-weight:600}
+.top-title{font-family:Georgia,serif;font-size:18px;margin-left:auto;margin-right:auto;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.top-actions{margin-left:auto;display:flex;gap:6px}.pill{border:1px solid #2b3436;background:#111719;padding:7px 11px;border-radius:999px;font-size:11px;color:#aeb7b7;cursor:pointer;transition:.15s}.pill:hover{border-color:#536265}.pill.active{background:#e8d36f;color:#151718;border-color:#e8d36f;font-weight:500}
+.hero{padding:44px 42px 28px;max-width:1500px;width:100%;margin:auto}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:#7de2b4;text-transform:uppercase;margin-bottom:12px}
+h1{font:400 clamp(34px,5vw,64px)/.96 Georgia,serif;letter-spacing:-.035em;margin:0;max-width:880px}
+.hero-sub{color:#a8b0af;max-width:800px;font-size:14px;line-height:1.7;margin-top:18px}
+.hero-grid{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#101617;border:1px solid #252e30;border-radius:12px;padding:15px}.stat .n{font-size:25px;font-family:Georgia,serif;color:#f2f1eb}.stat .l{font-size:10px;color:#879190;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+.main{max-width:1500px;width:100%;margin:auto;padding:0 42px 60px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid #222b2d;margin-bottom:20px;overflow-x:auto}.tab{background:none;border:0;border-bottom:2px solid transparent;padding:13px 15px;color:#778181;font-size:12px;cursor:pointer;white-space:nowrap;transition:.15s}.tab:hover{color:#cfd5d3}.tab.active{color:#f2f1eb;border-bottom-color:#e7d36f}
+.view{display:none}.view.active{display:block}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:18px}
+.map{position:relative;min-height:660px;border:1px solid #252e30;border-radius:16px;background:linear-gradient(180deg,#0d1213,#0a0e0f);overflow:hidden}
+.map-head{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}.map-head span{font-size:10px;letter-spacing:.16em;color:#687575;text-transform:uppercase}.legend{display:flex;gap:12px;font-size:9px;color:#7e8989}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}.g{background:var(--green)}.y{background:var(--yellow)}.r{background:var(--red)}.b{background:var(--blue)}
+svg.map-svg{width:100%;height:660px;display:block}.edge{stroke:#334044;stroke-width:1.1;opacity:.55}.edge.core{stroke:#8bdab9;opacity:.7}.edge.candidate{stroke:#a68f61;stroke-dasharray:5 6;opacity:.55}
+.node{cursor:pointer}.node circle{fill:#e8ece8;stroke:#0b1011;stroke-width:4;transition:.15s}.node:hover circle{r:19}.node.selected circle{fill:#f1d56d;stroke:#fff2af;stroke-width:5}.node.core circle{fill:#72e6b2}.node.support circle{fill:#7dc7ff}.node.candidate circle{fill:#f1c96a}.node.low circle{fill:#ee7b72}
+.node text{fill:#dce1df;font-size:11px;pointer-events:none}.node .small{fill:#7f8989;font-size:9px}
+.center{fill:#f3f0e6!important;stroke:#fff!important}.center-text{font-family:Georgia,serif;font-size:17px!important;fill:#f4f2e9!important}
+
+.focus-bar{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #252e30;background:#0d1213;z-index:6}
+.focus-back{border:1px solid #394446;background:#111718;border-radius:999px;padding:7px 12px;font-size:10px;color:#cfd5d3;cursor:pointer}
+.focus-back:hover{border-color:#6c7a7a;background:#172021}
+.focus-crumb{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#778383}
+.focus-crumb strong{color:#f0efe7}
+.focus-title{margin-left:auto;font:400 18px Georgia,serif;color:#efeee7}
+.focus-center circle{fill:#f1d56d;stroke:#fff2af;stroke-width:5;filter:url(#glow)}
+.focus-center .focus-label{font:400 22px Georgia,serif;fill:#f5f2e8}
+.focus-center .focus-status{fill:#8f9998;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.focus-node{cursor:pointer}
+.focus-node circle{fill:#e8ece8;stroke:#0b1011;stroke-width:4;transition:.15s}
+.focus-node:hover circle{r:18}
+.focus-node.core circle{fill:#72e6b2}
+.focus-node.support circle{fill:#7dc7ff}
+.focus-node.candidate circle{fill:#f1c96a}
+.focus-node.low circle{fill:#ee7b72}
+.focus-node text{fill:#dce1df;font-size:11px;pointer-events:none}
+.focus-node .focus-small{fill:#7f8989;font-size:9px}
+.focus-edge{stroke:#465255;stroke-width:1.3;opacity:.78}
+.focus-edge.core{stroke:#8bdab9}
+.focus-edge.support{stroke:#7dc7ff}
+.focus-edge.candidate{stroke:#c3a76c;stroke-dasharray:5 6}
+.focus-edge.low{stroke:#d27a72;stroke-dasharray:4 5}
+.focus-edge-label{fill:#7c8888;font-size:8px;letter-spacing:.08em;text-transform:uppercase}
+
+.detail{border:1px solid #252e30;border-radius:16px;background:#111617;min-height:660px;max-height:780px;overflow-y:auto;padding:25px;position:sticky;top:92px}
+.kicker{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#7c8989;margin-bottom:10px}
+.detail h2{font:400 28px/1.08 Georgia,serif;margin:0 0 10px}
+.detail p{color:#a9b2b1;font-size:12px;line-height:1.65;margin:0 0 8px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #33403e;border-radius:999px;padding:5px 9px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.badge.core{color:#72e6b2;border-color:#2e5244}.badge.support{color:#7dc7ff;border-color:#2d4a5e}.badge.candidate{color:#f1c96a;border-color:#574b2b}.badge.low{color:#ee7b72;border-color:#593330}
+.visual-proof{background:#0b0f10;border:1px solid #242e30;border-radius:11px;padding:10px;margin:12px 0 14px}
+.visual-proof-cap{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:9.5px;color:#828f8e}
+.visual-proof-btn{background:#161e20;border:1px solid #313e40;color:#e7d36f;font-size:9.5px;padding:4px 9px;border-radius:999px;cursor:pointer}
+.visual-proof-btn:hover{background:#1f2a2d}
+.detail-section{border-top:1px solid #252e30;margin-top:16px;padding-top:14px}
+.detail-section h3{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7f8b8b;margin:0 0 8px}
+.spec-list{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:6px}
+.spec-list li{font-size:11px;line-height:1.5;color:#cfd6d4;padding-left:12px;position:relative}
+.spec-list li::before{content:"▪";position:absolute;left:0;color:#72e6b2;font-size:10px}
+.kv-box{background:#0c1011;border:1px solid #222a2c;border-radius:10px;padding:10px 12px;margin-top:8px}
+.kv{display:grid;grid-template-columns:105px 1fr;gap:8px;font-size:10.5px;padding:4px 0;border-bottom:1px solid #192022}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:#768282;font-family:ui-monospace,monospace;font-size:10px}
+.kv span:last-child{color:#dce1df}
+.source{display:inline-block;color:#8bc9ff;text-decoration:none;font-size:10px;margin-top:8px;margin-right:12px}
+.source:hover{text-decoration:underline}
+
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:22px 0 24px}
+.flow-item{position:relative;text-align:center;padding:18px 8px;background:#111718;border-top:1px solid #283234;border-bottom:1px solid #283234}
+.flow-item:not(:last-child)::after{content:"→";position:absolute;right:-8px;top:19px;color:#687474;z-index:2}
+.flow-item:first-child{border-radius:12px 0 0 12px;border-left:1px solid #283234}
+.flow-item:last-child{border-radius:0 12px 12px 0;border-right:1px solid #283234}
+.flow-item .fnum{font-size:9px;color:#697575;letter-spacing:.1em}
+.flow-item strong{display:block;font-size:12px;margin-top:6px;color:#f0efe7}
+.flow-item small{display:block;color:#849090;font-size:9.5px;margin-top:4px;line-height:1.35}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:#111718;border:1px solid #283234;border-radius:13px;padding:17px;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-2px);border-color:#526063}
+.card .topline{display:flex;justify-content:space-between;align-items:center}
+.card h3{font:400 19px Georgia,serif;margin:11px 0 7px}
+.card p{font-size:11px;line-height:1.55;color:#8f9999;margin:0 0 10px;flex:1}
+.card .meta{font-size:9.5px;color:#6f7b7b;border-top:1px solid #20282a;padding-top:8px;font-family:ui-monospace,monospace}
+.status{font-size:8.5px;text-transform:uppercase;letter-spacing:.12em}
+.core-t{color:var(--green)}.support-t{color:var(--blue)}.candidate-t{color:var(--yellow)}.low-t{color:var(--red)}
+
+.matrix{border:1px solid #283234;border-radius:14px;overflow:hidden;background:#101516}
+.row{display:grid;grid-template-columns:1.1fr .75fr 1.6fr 1.25fr .7fr;border-bottom:1px solid #242d2f;min-height:62px;align-items:center}
+.row:last-child{border-bottom:0}
+.row>div{padding:12px 14px;font-size:11px}
+.head{background:#151c1e;color:#737e7e;text-transform:uppercase;letter-spacing:.1em;font-size:8.5px!important}
+.effect{font-size:12.5px!important;color:#eef0eb;font-weight:500}
+.muted{color:#96a09f;line-height:1.5}
+.confidence{font-size:9.5px!important;text-transform:uppercase;letter-spacing:.08em}
+.high{color:var(--green)}.med{color:var(--yellow)}.lowc{color:var(--red)}
+
+.note{border-left:2px solid #e4cf69;background:#111719;padding:16px 18px;margin:16px 0;border-radius:0 10px 10px 0;color:#aeb6b5;font-size:12px;line-height:1.65}
+.note strong{color:#f0eddf}
+
+.source-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.source-card{border:1px solid #283234;border-radius:12px;padding:15px;background:#101516;display:flex;flex-direction:column;justify-content:space-between}
+.source-card h3{font-size:12.5px;margin:0 0 6px;color:#edf0eb}
+.source-card p{font-size:11px;line-height:1.55;color:#8e9998;margin:0 0 10px}
+.source-card a{color:#8dcaff;font-size:9.5px;text-decoration:none}
+
+.section-intro{max-width:840px;margin:0 0 18px}
+.section-intro h2{font:400 32px/1.08 Georgia,serif;margin:0 0 8px}
+.section-intro p{font-size:12.5px;line-height:1.7;color:#9ca6a5;margin:0}
+
+.research-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+.research-card{background:#101617;border:1px solid #283234;border-radius:15px;padding:20px}
+.research-card h3{font:400 20px Georgia,serif;margin:0 0 8px}
+.research-card p{font-size:11.5px;line-height:1.65;color:#9ba5a4;margin:0}
+.micro{font-size:8.5px;color:#687474;text-transform:uppercase;letter-spacing:.13em;margin-bottom:6px}
+
+.chain{display:flex;align-items:stretch;gap:6px;margin:16px 0}
+.chain-step{flex:1;min-height:112px;border:1px solid #2b3537;border-radius:11px;padding:12px;background:#12191a;position:relative}
+.chain-step strong{display:block;font-size:11px;margin:7px 0 5px;color:#f0efe7}
+.chain-step p{font-size:10px;line-height:1.45;color:#84908f}
+.chain-step:not(:last-child)::after{content:'→';position:absolute;right:-9px;top:43px;color:#6f7a79;z-index:2}
+.tag{display:inline-block;font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid #34403f;border-radius:999px;padding:3px 6px;color:#899493}
+.tag.core{color:#72e6b2;border-color:#315548}.tag.support{color:#7dc7ff;border-color:#304a5b}.tag.candidate{color:#f1c96a;border-color:#5a4e2d}.tag.uncertain{color:#ee7b72;border-color:#5d3633}
+
+.claims{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.claim{border:1px solid #293335;border-radius:11px;padding:13px;background:#0f1516}
+.claim h4{font-size:11px;margin:0 0 6px}
+.claim p{font-size:10.5px;line-height:1.55;color:#899493;margin:0}
+.claim .yes{color:#72e6b2}.claim .no{color:#ee7b72}
+
+/* Architecture & Prototype additions */
+.arch-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:18px}
+.schema-box{background:#0b0f10;border:1px solid #263032;border-radius:12px;padding:16px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;line-height:1.6;color:#cfd6d4;overflow-x:auto}
+.schema-box .c-comment{color:#687676}
+.schema-box .c-key{color:#7dc7ff}
+.schema-box .c-val{color:#72e6b2}
+.schema-box .c-head{color:#e8d36f;font-weight:600}
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.tier{background:#101516;border:1px solid #283234;border-radius:12px;padding:15px}
+.tier-badge{font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border-radius:6px;display:inline-block;margin-bottom:8px}
+.p0{background:rgba(114,230,178,.12);color:#72e6b2;border:1px solid rgba(114,230,178,.3)}
+.p1{background:rgba(125,199,255,.12);color:#7dc7ff;border:1px solid rgba(125,199,255,.3)}
+.p2{background:rgba(241,201,106,.12);color:#f1c96a;border:1px solid rgba(241,201,106,.3)}
+.p3{background:rgba(238,123,114,.12);color:#ee7b72;border:1px solid rgba(238,123,114,.3)}
+.tier h4{font:400 17px Georgia,serif;margin:0 0 8px}
+.tier ul{margin:0;padding-left:16px;font-size:11px;color:#9aa4a3;line-height:1.6}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.exp-card{background:#0f1415;border:1px solid #262f31;border-radius:10px;padding:13px}
+.exp-card h5{margin:0 0 5px;font-size:11.5px;color:#eef0eb}
+.exp-card p{margin:0;font-size:10.5px;line-height:1.5;color:#8e9897}
+
+/* Interactive FLIP & Fidelity Budget Simulator */
+.lab-shell{display:grid;grid-template-columns:minmax(0,1.25fr) 390px;gap:18px;margin-bottom:22px}
+.viewport-card{background:#0b0f10;border:1px solid #283335;border-radius:16px;padding:18px;display:flex;flex-direction:column}
+.vp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.vp-presets{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btn{background:#13191b;border:1px solid #2d383a;padding:6px 11px;border-radius:8px;font-size:11px;color:#b6c0bf;cursor:pointer;transition:.15s}
+.preset-btn:hover{border-color:#5b6c6f}
+.preset-btn.active{background:#72e6b2;color:#0b1011;border-color:#72e6b2;font-weight:600}
+.canvas-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #222c2e;background:#050708;aspect-ratio:16/9;width:100%}
+#simCanvas{width:100%;height:100%;display:block}
+.hud-overlay{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;font-family:ui-monospace,monospace;font-size:10px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.hud-rec{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.62);padding:4px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.1)}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:#72e6b2}
+.hud-score{background:rgba(0,0,0,.68);padding:4px 9px;border-radius:4px;border:1px solid rgba(231,211,111,.35);color:#e7d36f}
+.vp-caption{margin-top:12px;font-size:11.5px;line-height:1.6;color:#9ea8a7;background:#101618;padding:12px 14px;border-radius:10px;border:1px solid #212a2c}
+
+.controls-card{background:#101617;border:1px solid #283234;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:13px}
+.ctrl-group{border-bottom:1px solid #20282a;padding-bottom:11px}
+.ctrl-group:last-child{border-bottom:0;padding-bottom:0}
+.ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:4px}
+.ctrl-top label{color:#eef0eb;font-weight:500}
+.ctrl-val{font-family:ui-monospace,monospace;font-size:10.5px;color:#e7d36f}
+.ctrl-sub{font-size:10px;color:#7e8a89;margin-bottom:6px;line-height:1.4}
+input[type=range]{width:100%;accent-color:#e7d36f;cursor:pointer;height:5px;background:#222c2e;border-radius:4px}
+.seg-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
+.seg-btn{background:#141b1d;border:1px solid #2b3537;padding:6px 4px;border-radius:7px;font-size:10px;color:#9aa5a4;cursor:pointer;text-align:center}
+.seg-btn.active{background:#7dc7ff;color:#0b1011;border-color:#7dc7ff;font-weight:600}
+.metric-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0b0f10;border:1px solid #222b2d;border-radius:10px;padding:10px}
+.m-cell{text-align:center}
+.m-cell .mv{font-family:ui-monospace,monospace;font-size:13px;font-weight:600;color:#f2f1eb}
+.m-cell .ml{font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:#7c8888;margin-top:2px}
+
+.footer{max-width:1500px;width:100%;margin:auto;padding:25px 42px 40px;color:#5e6868;font-size:10px;line-height:1.6;border-top:1px solid #20282a}
+@media(max-width:1100px){.hero-grid,.map-layout,.lab-shell,.arch-grid,.research-layout{grid-template-columns:1fr}.detail{position:static;max-height:none}.cards,.tier-grid{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(3,1fr)}.flow-item:first-child,.flow-item:last-child{border-radius:0}.flow-item:not(:last-child)::after{display:none}.source-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.top{padding:0 15px}.top-title{display:none}.hero,.main,.footer{padding-left:16px;padding-right:16px}.cards,.tier-grid,.exp-grid,.source-list,.claims{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.row>div:nth-child(3),.row>div:nth-child(4){display:none}.map{min-height:520px}.map svg.map-svg{height:520px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="crumb"><b>Siloët</b> / Photorealism Standard</div>
+  <div class="top-title">NVIDIA FLIP &amp; Babylon.js 9.35 Benchmark</div>
+  <div class="top-actions">
+    <button type="button" class="pill active" data-tab="overview">Overview</button>
+    <button type="button" class="pill" data-tab="lab">FLIP Lab</button>
+    <button type="button" class="pill" data-tab="evidence">Evidence</button>
+    <button type="button" class="pill" data-tab="blender">Pipeline</button>
+    <button type="button" class="pill" data-tab="architecture">Architecture</button>
+    <button type="button" class="pill" data-tab="priority">Benchmark Levels</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Celestium Photorealism Standard · Cycles Reference → glTF 2.0 → Babylon.js 9.35.0</div>
+      <h1>Measure perceptual fidelity, not just raw pixels.</h1>
+      <p class="hero-sub">Validating WebGL gallery parity against Blender Cycles requires separating asset contract integrity (Khronos glTF), real-time lighting approximations (baked GI lightmaps + reflection probes), viewing geometry (67 PPD), and perceptual error maps (NVIDIA FLIP) against runtime performance budgets.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">67 PPD</div><div class="l">Baseline viewing spec</div></div>
+      <div class="stat"><div class="n">5 Levels</div><div class="l">Isolated test ladder</div></div>
+      <div class="stat"><div class="n">3 Gates</div><div class="l">Pass · Cond · Fail</div></div>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+<div class="tabs">
+  <button type="button" class="tab active" data-view="overview">Interactive Map</button>
+  <button type="button" class="tab" data-view="lab">FLIP Error Map &amp; Budget Lab</button>
+  <button type="button" class="tab" data-view="evidence">Evidence &amp; Standards</button>
+  <button type="button" class="tab" data-view="research">Methodology &amp; Decision Rules</button>
+  <button type="button" class="tab" data-view="blender">Cycles → Babylon Mapping</button>
+  <button type="button" class="tab" data-view="architecture">Evidence Package &amp; Gate</button>
+  <button type="button" class="tab" data-view="priority">5-Level Benchmark Ladder</button>
+</div>
+
+<!-- TAB 1: OVERVIEW & INTERACTIVE MAP -->
+<section id="overview" class="view active">
+<div class="map-layout">
+<div class="map">
+  <div class="map-head"><span>Click any node to inspect specs &amp; drill down</span><div class="legend"><span><i class="dot g"></i>Core Benchmark</span><span><i class="dot b"></i>Pipeline / Lighting</span><span><i class="dot y"></i>Optimization / Test</span><span><i class="dot r"></i>Constraint / Risk</span></div></div>
+  <svg id="researchMap" class="map-svg" viewBox="0 0 900 660" aria-label="Interactive FLIP benchmark map">
+    <defs>
+      <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g id="overviewGraph">
+      <g id="edges">
+        <line class="edge core" x1="450" y1="310" x2="175" y2="155"/><line class="edge core" x1="450" y1="310" x2="330" y2="135"/><line class="edge core" x1="450" y1="310" x2="570" y2="135"/>
+        <line class="edge support" x1="450" y1="310" x2="720" y2="165"/><line class="edge support" x1="450" y1="310" x2="180" y2="440"/>
+        <line class="edge candidate" x1="450" y1="310" x2="330" y2="500"/><line class="edge candidate" x1="450" y1="310" x2="570" y2="500"/><line class="edge candidate" x1="450" y1="310" x2="720" y2="440"/>
+        <line class="edge" x1="175" y1="155" x2="110" y2="80"/><line class="edge" x1="175" y1="155" x2="110" y2="230"/>
+        <line class="edge" x1="330" y1="135" x2="270" y2="70"/><line class="edge" x1="330" y1="135" x2="390" y2="60"/>
+        <line class="edge" x1="570" y1="135" x2="510" y2="60"/><line class="edge" x1="570" y1="135" x2="630" y2="70"/>
+      </g>
+      <g class="node center selected" data-node="core"><circle cx="450" cy="310" r="32" filter="url(#glow)"/><text x="450" y="306" text-anchor="middle" class="center-text">SILOËT</text><text x="450" y="326" text-anchor="middle" class="small">BENCHMARK</text></g>
+      <g class="node core" data-node="flip"><circle cx="175" cy="155" r="15"/><text x="175" y="129" text-anchor="middle">NVIDIA FLIP</text><text x="175" y="185" text-anchor="middle" class="small">perceptual error map</text></g>
+      <g class="node core" data-node="khronos"><circle cx="330" cy="135" r="15"/><text x="330" y="109" text-anchor="middle">Khronos glTF</text><text x="330" y="165" text-anchor="middle" class="small">PBR &amp; extensions</text></g>
+      <g class="node core" data-node="lightmaps"><circle cx="570" cy="135" r="15"/><text x="570" y="109" text-anchor="middle">Hybrid GI / Bake</text><text x="570" y="165" text-anchor="middle" class="small">Cycles lightmap + UV1</text></g>
+      <g class="node support" data-node="colormanage"><circle cx="720" cy="165" r="15"/><text x="720" y="139" text-anchor="middle">Camera &amp; Color</text><text x="720" y="195" text-anchor="middle" class="small">AgX / PBR Neutral</text></g>
+      <g class="node support" data-node="copper"><circle cx="180" cy="440" r="15"/><text x="180" y="414" text-anchor="middle">Copper &amp; Mosaic</text><text x="180" y="470" text-anchor="middle" class="small">anisotropy &amp; probes</text></g>
+      <g class="node candidate" data-node="ktx2"><circle cx="330" cy="500" r="15"/><text x="330" y="474" text-anchor="middle">KTX2 / BasisU</text><text x="330" y="530" text-anchor="middle" class="small">ETC1S vs UASTC</text></g>
+      <g class="node candidate" data-node="perf"><circle cx="570" cy="500" r="15"/><text x="570" y="474" text-anchor="middle">Perf &amp; Fidelity Budget</text><text x="570" y="530" text-anchor="middle" class="small">P95 ms · draw calls</text></g>
+      <g class="node low" data-node="limits"><circle cx="720" cy="440" r="15"/><text x="720" y="414" text-anchor="middle">Known Limits</text><text x="720" y="470" text-anchor="middle" class="small">masking · RectArea shadow</text></g>
+      <g class="node" data-node="ppd"><circle cx="110" cy="80" r="10"/><text x="110" y="53" text-anchor="middle">67 PPD Viewing</text></g>
+      <g class="node" data-node="ldrhdr"><circle cx="110" cy="230" r="10"/><text x="110" y="259" text-anchor="middle">LDR vs HDR-FLIP</text></g>
+      <g class="node" data-node="validator"><circle cx="270" cy="70" r="10"/><text x="270" y="44" text-anchor="middle">glTF Validator</text></g>
+      <g class="node" data-node="babylon"><circle cx="390" cy="60" r="10"/><text x="390" y="35" text-anchor="middle">Babylon 9.35.0</text></g>
+      <g class="node" data-node="probes"><circle cx="510" cy="60" r="10"/><text x="510" y="35" text-anchor="middle">Reflection Probes</text></g>
+      <g class="node" data-node="gate"><circle cx="630" cy="70" r="10"/><text x="630" y="44" text-anchor="middle">Production Gate</text></g>
+    </g>
+    <g id="focusGraph" style="display:none"></g>
+  </svg>
+</div>
+<aside class="detail" id="detail"></aside>
+</div>
+
+<div class="flow">
+  <div class="flow-item"><span class="fnum">01 · REFERENCE</span><strong>Cycles Render</strong><small>approved lighting · AgX/Neutral · sRGB</small></div>
+  <div class="flow-item"><span class="fnum">02 · CONTRACT</span><strong>GLB + Validator</strong><small>UV0/UV1 · tangents · Khronos check</small></div>
+  <div class="flow-item"><span class="fnum">03 · LIGHTING</span><strong>Hybrid Babylon</strong><small>Cycles lightmap + direct lights + probes</small></div>
+  <div class="flow-item"><span class="fnum">04 · LOCK</span><strong>Camera &amp; Color</strong><small>exact transform · FOV · tone map</small></div>
+  <div class="flow-item"><span class="fnum">05 · MEASURE</span><strong>NVIDIA FLIP</strong><small>67 PPD · mean score + spatial map</small></div>
+  <div class="flow-item"><span class="fnum">06 · DECISION</span><strong>Production Gate</strong><small>PASS · CONDITIONAL · FAIL + perf budget</small></div>
+</div>
+
+<div class="note"><strong>Core Research Principle:</strong> Never approve a render on Mean FLIP alone, and never optimize for FPS in isolation. A single mean score can hide a severe localized defect on the copper mosaic. Every optimization must pass the <strong>Fidelity Budget</strong>: measured runtime/VRAM gain versus measured perceptual error against Cycles.</div>
+
+<div class="cards" id="cards"></div>
+</section>
+
+<!-- TAB 2: INTERACTIVE FLIP ERROR MAP & FIDELITY BUDGET LAB -->
+<section id="lab" class="view">
+  <div class="section-intro">
+    <div class="micro">Interactive Perceptual Difference &amp; Optimization Simulator</div>
+    <h2>Explore how FLIP exposes local defects and trades off VRAM vs. Fidelity.</h2>
+    <p>Switch between gallery comparison views—<strong>Cycles Reference</strong>, <strong>Babylon Candidate</strong>, and the <strong>NVIDIA FLIP Perceptual Error Map</strong>—and test how lighting strategies (Direct-only vs. Hybrid Lightmap), KTX2 compression, and viewing distance (PPD) affect both local copper fidelity and frame budget.</p>
+  </div>
+
+  <div class="lab-shell">
+    <div class="viewport-card">
+      <div class="vp-header">
+        <div class="vp-presets" id="viewModeBtns">
+          <button type="button" class="preset-btn active" data-vmode="flip">A · FLIP Perceptual Error Map</button>
+          <button type="button" class="preset-btn" data-vmode="split">B · Split: Cycles vs. Babylon</button>
+          <button type="button" class="preset-btn" data-vmode="babylon">C · Babylon 9.35 Candidate</button>
+          <button type="button" class="preset-btn" data-vmode="cycles">D · Cycles Ground Truth</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="simCanvas" width="960" height="540"></canvas>
+        <div class="hud-overlay">
+          <div class="hud-rec"><span class="rec-dot" id="hudDot"></span><span id="hudMode">NVIDIA FLIP v1.7 · 67 PPD · MAGMA ERROR MAP</span></div>
+          <div class="hud-score" id="hudMetrics">MEAN FLIP: 0.038 · COPPER PEAK: 0.14</div>
+        </div>
+      </div>
+      <div class="vp-caption" id="vpCaption">
+        <strong>FLIP Perceptual Error Map (0.0 → 1.0):</strong> Dark violet/black indicates near-zero perceptual difference; bright orange/yellow highlights regions where a human observer at 67 PPD notices discrepancies. Notice how even when the plaster walls score near 0.01, high-contrast edges on the <strong>anisotropic copper mosaic</strong> light up if reflection probes or UASTC normal maps are omitted.
+      </div>
+    </div>
+
+    <div class="controls-card">
+      <div class="metric-strip">
+        <div class="m-cell"><div class="mv" id="mFlip">0.038</div><div class="ml">Mean FLIP</div></div>
+        <div class="m-cell"><div class="mv" id="mVram">42 MB</div><div class="ml">Texture VRAM</div></div>
+        <div class="m-cell"><div class="mv" id="mMs">9.4 ms</div><div class="ml">Frame Time</div></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-top"><label>1. Babylon Lighting Strategy (Tests L2–L5)</label><span class="ctrl-val" id="valLight">Hybrid Lightmap</span></div>
+        <div class="ctrl-sub">Compare Direct Lights only vs. HDR/IBL vs. Hybrid Cycles Baked GI Lightmap + Probe.</div>
+        <div class="seg-btns" id="lightBtns">
+          <button type="button" class="seg-btn" data-light="direct">L2 · Direct</button>
+          <button type="button" class="seg-btn" data-light="ibl">L3 · IBL Only</button>
+          <button type="button" class="seg-btn active" data-light="hybrid">L5 · Hybrid GI</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-top"><label>2. Texture Delivery &amp; KTX2 Compression</label><span class="ctrl-val" id="valTex">KTX2 (ETC1S+UASTC)</span></div>
+        <div class="ctrl-sub">Uncompressed RGBA8 vs. naive all-ETC1S vs. split Color (ETC1S) + Normal/Data (UASTC).</div>
+        <div class="seg-btns" id="texBtns">
+          <button type="button" class="seg-btn" data-tex="raw">Uncompressed</button>
+          <button type="button" class="seg-btn" data-tex="etc1s">All ETC1S</button>
+          <button type="button" class="seg-btn active" data-tex="split">Split UASTC</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-top"><label for="slPpd">3. Viewing Condition (Pixels Per Degree)</label><span class="ctrl-val" id="valPpd">67 PPD (Desktop)</span></div>
+        <div class="ctrl-sub">NVIDIA baseline is 67 PPD (27" 4K @ 70 cm). Higher PPD resolves finer copper micro-errors.</div>
+        <input type="range" id="slPpd" min="35" max="110" value="67">
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-top"><label for="slTone">4. Tone Mapping / Exposure Drift</label><span class="ctrl-val" id="valTone">Locked (0.0 EV)</span></div>
+        <div class="ctrl-sub">Demonstrates why uncontrolled exposure/tone mapping contaminates FLIP across the entire frame.</div>
+        <input type="range" id="slTone" min="0" max="100" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Diagrams from the Research Document -->
+  <div class="exp-grid">
+    <div class="exp-card">
+      <h5>1. Why Mean FLIP Alone Can Mislead</h5>
+      <svg viewBox="0 0 360 135" style="width:100%;height:auto;background:#0a0e0f;border-radius:8px;border:1px solid #222b2d;margin:8px 0">
+        <rect x="18" y="14" width="324" height="92" rx="6" fill="#13181a" stroke="#2c373a"/>
+        <text x="32" y="36" fill="#7d8a89" font-size="9.5">Smooth Plaster Gallery (Mean FLIP ≈ 0.02)</text>
+        <rect x="125" y="52" width="110" height="36" rx="4" fill="#ff9f43" stroke="#fff" stroke-width="1.2"/>
+        <text x="180" y="74" text-anchor="middle" fill="#111" font-size="9.5" font-weight="700">COPPER (0.48)</text>
+        <text x="334" y="74" text-anchor="end" fill="#ee7b72" font-size="8.5" font-weight="600">← Local Defect!</text>
+        <text x="180" y="124" text-anchor="middle" fill="#9da7a7" font-size="8.5">Low global average hides localized failure → Map + Score required</text>
+      </svg>
+      <p>A small copper artwork with a major specular/anisotropy error can still yield a low whole-image mean score. Both the <strong>spatial FLIP map</strong> and <strong>human inspection</strong> are mandatory.</p>
+    </div>
+
+    <div class="exp-card">
+      <h5>2. Hybrid Enclosed-Gallery Lighting (UV0 + UV1)</h5>
+      <svg viewBox="0 0 360 135" style="width:100%;height:auto;background:#0a0e0f;border-radius:8px;border:1px solid #222b2d;margin:8px 0">
+        <rect x="14" y="16" width="98" height="44" rx="6" fill="#10211d" stroke="#72e6b2"/>
+        <text x="63" y="35" text-anchor="middle" fill="#72e6b2" font-size="8.5" font-weight="600">Cycles GI Bake</text>
+        <text x="63" y="48" text-anchor="middle" fill="#9da7a7" font-size="7.5">UV1 Lightmap</text>
+
+        <rect x="14" y="72" width="98" height="44" rx="6" fill="#121d24" stroke="#7dc7ff"/>
+        <text x="63" y="91" text-anchor="middle" fill="#7dc7ff" font-size="8.5" font-weight="600">Runtime Lights</text>
+        <text x="63" y="104" text-anchor="middle" fill="#9da7a7" font-size="7.5">+ Reflection Probe</text>
+
+        <text x="128" y="70" text-anchor="middle" fill="#e7d36f" font-size="14">→</text>
+
+        <rect x="144" y="24" width="104" height="84" rx="8" fill="#151c1e" stroke="#e7d36f"/>
+        <text x="196" y="54" text-anchor="middle" fill="#f0efe7" font-size="9.5" font-weight="600">Babylon PBR</text>
+        <text x="196" y="69" text-anchor="middle" fill="#9da7a7" font-size="8">UV0 Albedo/Norm</text>
+        <text x="196" y="82" text-anchor="middle" fill="#9da7a7" font-size="8">+ UV1 Static GI</text>
+
+        <text x="262" y="70" text-anchor="middle" fill="#e7d36f" font-size="14">→</text>
+
+        <rect x="276" y="34" width="70" height="64" rx="7" fill="#12181a" stroke="#72e6b2"/>
+        <text x="311" y="63" text-anchor="middle" fill="#72e6b2" font-size="9" font-weight="600">FLIP</text>
+        <text x="311" y="76" text-anchor="middle" fill="#9da7a7" font-size="7.5">SSIM/PSNR</text>
+      </svg>
+      <p>Cycles precomputes expensive multi-bounce wall/floor GI into a non-overlapping <strong>UV1 lightmap</strong>, while Babylon handles dynamic spotlights and view-dependent copper probes.</p>
+    </div>
+
+    <div class="exp-card">
+      <h5>3. The Fidelity Budget Optimization Rule</h5>
+      <svg viewBox="0 0 360 135" style="width:100%;height:auto;background:#0a0e0f;border-radius:8px;border:1px solid #222b2d;margin:8px 0">
+        <rect x="16" y="18" width="135" height="96" rx="8" fill="#111b19" stroke="#315548"/>
+        <text x="83" y="37" text-anchor="middle" fill="#72e6b2" font-size="9" font-weight="600">ACCEPT OPTIMIZATION</text>
+        <text x="83" y="57" text-anchor="middle" fill="#dce5e3" font-size="8.5">VRAM -60% / Frame -3 ms</text>
+        <text x="83" y="73" text-anchor="middle" fill="#dce5e3" font-size="8.5">FLIP delta within budget</text>
+        <text x="83" y="96" text-anchor="middle" fill="#72e6b2" font-size="8" font-weight="600">✓ Keep (e.g. Split UASTC)</text>
+
+        <rect x="172" y="18" width="172" height="96" rx="8" fill="#1d1313" stroke="#5d3633"/>
+        <text x="258" y="37" text-anchor="middle" fill="#ee7b72" font-size="9" font-weight="600">REJECT OPTIMIZATION</text>
+        <text x="258" y="57" text-anchor="middle" fill="#dce5e3" font-size="8.5">Faster FPS, but breaks copper</text>
+        <text x="258" y="73" text-anchor="middle" fill="#dce5e3" font-size="8.5">highlights or exceeds FLIP cap</text>
+        <text x="258" y="96" text-anchor="middle" fill="#ee7b72" font-size="8" font-weight="600">✕ Reject (e.g. Naive ETC1S)</text>
+      </svg>
+      <p>Never optimize blindly for FPS. Measure <strong>Cycles → Babylon baseline</strong> first, then accept optimizations only if visual degradation stays inside the project's perceptual error budget.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: EVIDENCE & STANDARDS -->
+<section id="evidence" class="view">
+  <div class="section-intro">
+    <div class="micro">Primary References &amp; Methodological Foundations</div>
+    <h2>Grounded in official NVIDIA, Khronos, Blender, and Babylon specs.</h2>
+    <p>Every rule in the Siloët Photorealism Production Standard traces back to verified documentation across perceptual metrics, asset interchange formats, and WebGL engine instrumentation.</p>
+  </div>
+
+  <div class="source-list">
+    <div class="source-card">
+      <div><h3>1. NVIDIA FLIP (v1.7)</h3><p>Combines perceptually motivated spatial colour filtering and edge/feature difference paths into a [0, 1] error map. Authors recommend <strong>Mean FLIP</strong> alongside the spatial difference map at a fixed <strong>67 PPD</strong> desktop baseline (69 cm 4K display @ 70 cm).</p></div>
+      <a href="https://github.com/NVlabs/flip" target="_blank">NVlabs/flip Repository (pip install flip-evaluator) →</a>
+    </div>
+    <div class="source-card">
+      <div><h3>2. LDR-FLIP vs. HDR-FLIP</h3><p>LDR-FLIP requires display-referred sRGB images at matching resolution. HDR-FLIP evaluates linear HDR renders across multiple exposure-compensated tone maps to diagnose highlight/reflection discrepancies hidden by tone mapping.</p></div>
+      <a href="https://research.nvidia.com/publication/2020-07_FLIP" target="_blank">NVIDIA FLIP &amp; HDR-FLIP Research →</a>
+    </div>
+    <div class="source-card">
+      <div><h3>3. Khronos glTF 2.0 &amp; Sample Assets</h3><p>Standardizes metallic-roughness, <code>KHR_materials_clearcoat</code>, <code>KHR_materials_anisotropy</code>, and <code>KHR_materials_transmission</code> (e.g., <em>Metal-Rough Spheres</em>, <em>Anisotropy Barn Lamp</em>). Official glTF Validator acts as a mandatory export gate.</p></div>
+      <a href="https://github.com/KhronosGroup/glTF-Sample-Assets" target="_blank">Khronos glTF Sample Assets &amp; Validator →</a>
+    </div>
+    <div class="source-card">
+      <div><h3>4. Babylon.js 9.35.0 PBR &amp; Lighting</h3><p>Supports glTF PBR extensions, prefiltered HDR IBL, roughness-filtered Reflection Probes, SSAO, inverse-square physical falloff, and UV1 baked lightmaps. Note: <code>RectAreaLight</code> does <strong>not</strong> cast shadows—requiring baked lightmaps or shadow-casting spot approximations.</p></div>
+      <a href="https://doc.babylonjs.com/" target="_blank">Babylon.js 9.35 PBR, Lightmap &amp; Light Docs →</a>
+    </div>
+    <div class="source-card">
+      <div><h3>5. Blender 4.5 Exporter &amp; Baking</h3><p>Exports glTF 2.0 (Z-up → Y-up handled automatically—never manually rotate), supports <code>KHR_texture_transform</code>, bakes Cycles direct/indirect GI onto UV1 Lightmap Pack layouts, and provides AgX and Khronos PBR Neutral view transforms.</p></div>
+      <a href="https://docs.blender.org/manual/en/4.5/" target="_blank">Blender 4.5 glTF &amp; Cycles Baking Manual →</a>
+    </div>
+    <div class="source-card">
+      <div><h3>6. KTX2 / Basis Universal &amp; Instrumentation</h3><p>Transcodes textures to BC7/ETC2/ASTC in VRAM (ETC1S for color; UASTC for normals/roughness/AO). Babylon <code>EngineInstrumentation</code> and <code>SceneInstrumentation</code> measure GPU frame time, P95/P99 frame times, and draw calls.</p></div>
+      <a href="https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene" target="_blank">Babylon.js Instrumentation &amp; KTX2 Docs →</a>
+    </div>
+  </div>
+
+  <div class="matrix" style="margin-top:18px">
+    <div class="row"><div class="head">Pipeline Feature</div><div class="head">Transfer Type</div><div class="head">Babylon 9.35 Strategy</div><div class="head">Critical Control / Risk</div><div class="head">Gate State</div></div>
+    <div class="row"><div class="effect">Base Color / Met-Rough / Normal</div><div class="confidence high">Direct glTF</div><div class="muted">Core glTF 2.0 PBR channels with sRGB color &amp; linear data decoding</div><div class="muted">Never JPEG-compress packed ORM channels; export authored tangents for copper</div><div class="confidence high">PASS</div></div>
+    <div class="row"><div class="effect">Clearcoat / Anisotropy / Transmission</div><div class="confidence med">Extension</div><div class="muted"><code>KHR_materials_*</code> loader support + refractive opaque scene pass</div><div class="muted">Loader support ≠ visual match; validate stretched copper highlights via FLIP</div><div class="confidence med">CONDITIONAL</div></div>
+    <div class="row"><div class="effect">Static Multi-Bounce GI</div><div class="confidence med">Hybrid Bake</div><div class="muted">Cycles indirect GI baked into non-overlapping UV1 lightmap texture</div><div class="muted">Keep dynamic lights, speculars, and camera reflections unbaked</div><div class="confidence med">APPROX</div></div>
+    <div class="row"><div class="effect">View-Dependent Reflections</div><div class="confidence med">Probe / IBL</div><div class="muted">Prefiltered environment texture + roughness-filtered Reflection Probes</div><div class="muted">SSR misses off-screen geometry; real-time probe filtering adds GPU cost</div><div class="confidence med">APPROX</div></div>
+    <div class="row"><div class="effect">Area Lighting &amp; Shadows</div><div class="confidence med">Calibrated</div><div class="muted"><code>RectAreaLight</code> + shadow-casting spot/point lights with inverse-square falloff</div><div class="muted"><code>RectAreaLight</code> casts no shadows; lock physical units before tuning</div><div class="confidence med">CONDITIONAL</div></div>
+    <div class="row"><div class="effect">Camera &amp; Tone Mapping</div><div class="confidence high">Locked Input</div><div class="muted">Exact glTF camera transform/yfov + Khronos PBR Neutral / ACES / AgX test</div><div class="muted">Uncontrolled exposure/tone map invalidates FLIP; lock 1920×1080 reference</div><div class="confidence high">PASS</div></div>
+    <div class="row"><div class="effect">KTX2 / BasisU Textures</div><div class="confidence med">Optimized</div><div class="muted">ETC1S for albedo color; UASTC for normals, roughness, metallic, and AO</div><div class="muted">Measure transcode time + copper highlight FLIP delta vs. VRAM savings</div><div class="confidence med">CONDITIONAL</div></div>
+    <div class="row"><div class="effect">Complex Caustics</div><div class="confidence lowc">Out of Scope</div><div class="muted">Not natively reproduced by real-time WebGL PBR rasterization</div><div class="muted">Do not attempt expensive hacks unless perceptual audit proves critical</div><div class="confidence lowc">FAIL / OOS</div></div>
+  </div>
+</section>
+
+<!-- TAB 4: METHODOLOGY & DECISION RULES -->
+<section id="research" class="view">
+  <div class="section-intro">
+    <div class="micro">Methodological Discipline &amp; Production Decision Rules</div>
+    <h2>Never use FLIP to tune an uncontrolled render.</h2>
+    <p>Before computing a single FLIP score, camera transform, resolution, lighting units, white balance (5000 K), and display tone mapping must be locked—otherwise FLIP measures setup drift rather than rendering fidelity.</p>
+  </div>
+
+  <div class="research-layout">
+    <div class="research-card">
+      <div class="micro">6-Step Reproducible Benchmark Procedure</div>
+      <div class="chain">
+        <div class="chain-step"><span class="tag core">1. Reference</span><strong>Cycles Render</strong><p>Render approved gallery at 1920×1080 in sRGB with documented view transform.</p></div>
+        <div class="chain-step"><span class="tag core">2. Export</span><strong>GLB + Validate</strong><p>Export glTF 2.0 (no manual rotation) and pass Khronos Validator.</p></div>
+        <div class="chain-step"><span class="tag support">3. Match</span><strong>Lock Imaging</strong><p>Verify exact camera matrix, FOV, aspect ratio, exposure, and tone map.</p></div>
+        <div class="chain-step"><span class="tag support">4. Evaluate</span><strong>Run FLIP</strong><p>Generate per-pixel error map + Mean FLIP at 67 PPD (+ SSIM/PSNR).</p></div>
+        <div class="chain-step"><span class="tag candidate">5. Decide</span><strong>Gate &amp; Profile</strong><p>Inspect spatial hotspots, log P95 frame ms, and assign PASS/COND/FAIL.</p></div>
+      </div>
+      <div class="note"><strong>Empirical Threshold Rule (No Arbitrary Numbers):</strong> Do not invent a pass number like <code>FLIP &lt; 0.05</code> before testing. Measure three anchors: <strong>(1) Cycles → Cycles</strong> (measurement floor), <strong>(2) Cycles → Unoptimized Babylon</strong> (transfer baseline), and <strong>(3) Baseline → Optimized Babylon</strong> (optimization delta).</div>
+    </div>
+
+    <div class="research-card">
+      <div class="micro">Four Production Standard Rules</div>
+      <div class="claims">
+        <div class="claim"><h4 class="yes">Support ≠ Visual Fidelity</h4><p>Babylon loader support for <code>KHR_materials_anisotropy</code> or <code>transmission</code> does not guarantee visual parity with Cycles—it must pass rendered FLIP comparison.</p></div>
+        <div class="claim"><h4 class="yes">Separate Fidelity vs. Perf</h4><p>Run fidelity benchmarks at a fixed canonical resolution (e.g., 1920×1080) and performance benchmarks at native desktop/mobile device resolutions + DPR.</p></div>
+        <div class="claim"><h4 class="yes">Color vs. Data Textures</h4><p>Base Color &amp; Emissive use sRGB (ETC1S). Roughness, Metallic, Normal, and AO use linear data encoding (UASTC) so normal vectors and highlights don't corrupt.</p></div>
+        <div class="claim"><h4 class="no">FLIP Limitations</h4><p>FLIP models visual masking imperfectly and LDR-FLIP cannot read raw HDR EXRs directly. Always pair Mean FLIP + Error Map + HDR-FLIP diagnostics + human review.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="research-card" style="margin-top:14px">
+    <div class="micro">Progressive Error-Isolation Tests (Tests A–F &amp; L1–L5)</div>
+    <div class="exp-grid">
+      <div class="exp-card">
+        <h5>1. Material &amp; Extension Isolation (Tests A–B)</h5>
+        <p>Compare Cycles material → glTF → Babylon PBR under identical environment lighting first. Isolates shader/texture translation bugs before scene lights are added.</p>
+      </div>
+      <div class="exp-card">
+        <h5>2. Lighting &amp; GI Ladder (Tests L1–L5)</h5>
+        <p>Progressively test <strong>L2</strong> Direct Lights only → <strong>L3</strong> + IBL → <strong>L4</strong> + Cycles Baked Lightmap → <strong>L5</strong> Full Hybrid (Lightmap + Direct Lights + Reflection Probes + SSAO).</p>
+      </div>
+      <div class="exp-card">
+        <h5>3. Desktop vs. Mobile Viability</h5>
+        <p>Profile average/median/P95/P99 frame times, GPU time, draw calls, and load/transcode duration separately on desktop and mobile targets.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 5: CYCLES -> BABYLON PIPELINE MAPPING -->
+<section id="blender" class="view">
+  <div class="section-intro">
+    <div class="micro">End-to-End Transfer &amp; Compatibility Audit</div>
+    <h2>Where fidelity can be lost between Blender 4.5 and Babylon.js 9.35.0.</h2>
+    <p>Every boundary from mesh triangulation and tangent export to lightmap UV1 packing and tone-mapping selection is tracked in the compatibility matrix.</p>
+  </div>
+  <div class="note"><strong>Coordinate Convention Warning:</strong> Blender uses Z-up while glTF uses Y-up right-handed coordinates. Both Blender's glTF exporter and Babylon's loader perform automatic axis conversion—<strong>never manually rotate assets</strong> prior to export.</div>
+  <div class="matrix">
+    <div class="row"><div class="head">Pipeline Component</div><div class="head">Blender 4.5</div><div class="head">glTF 2.0 Contract</div><div class="head">Babylon.js 9.35.0</div><div class="head">Validation</div></div>
+    <div class="row"><div class="effect">Geometry &amp; Topology</div><div class="muted">Quads/n-gons + modifiers evaluated</div><div class="muted">Triangulated mesh; split vertices on UV/flat seams</div><div class="muted">Vertex buffer upload; monitor vertex count on mobile</div><div class="confidence high">Validator + Visual</div></div>
+    <div class="row"><div class="effect">Normals &amp; Tangents</div><div class="muted">Authored normals &amp; tangent export toggle</div><div class="muted"><code>NORMAL</code> &amp; <code>TANGENT</code> accessors</div><div class="muted">Test authored tangents vs. runtime calculation on copper</div><div class="confidence high">Material FLIP</div></div>
+    <div class="row"><div class="effect">UV0 &amp; Texture Transforms</div><div class="muted">UV layout + Mapping node scale/rot/offset</div><div class="muted"><code>TEXCOORD_0</code> + <code>KHR_texture_transform</code></div><div class="muted">Verify wood plank &amp; mosaic texture scale alignment</div><div class="confidence high">Texture Check</div></div>
+    <div class="row"><div class="effect">UV1 Lightmap</div><div class="muted">Lightmap Pack (non-overlapping islands) + Cycles GI bake</div><div class="muted"><code>TEXCOORD_1</code> + external/packed lightmap texture</div><div class="muted">Assign to material <code>lightmapTexture</code> (<code>useLightmapAsShadowmap</code>)</div><div class="confidence med">Lightmap FLIP</div></div>
+    <div class="row"><div class="effect">PBR Extensions</div><div class="muted">Principled BSDF Clearcoat, Anisotropy, Transmission</div><div class="muted"><code>KHR_materials_clearcoat / anisotropy / transmission</code></div><div class="muted">Loader supports all; benchmark copper &amp; glass via FLIP</div><div class="confidence med">Khronos + FLIP</div></div>
+    <div class="row"><div class="effect">Camera &amp; Transform</div><div class="muted">Focal length, sensor fit, clip planes, world matrix</div><div class="muted">Perspective camera (<code>yfov</code>, aspect, near/far) + node matrix</div><div class="muted">Extract exact glTF camera—never match FOV by eye</div><div class="confidence high">Pixel Alignment</div></div>
+    <div class="row"><div class="effect">Color &amp; Tone Mapping</div><div class="muted">Scene-linear → AgX or Khronos PBR Neutral (5000 K WB)</div><div class="muted">sRGB albedo; linear ORM/normal data</div><div class="muted">Benchmark Standard vs. ACES vs. Khronos PBR Neutral</div><div class="confidence high">Controlled Render</div></div>
+    <div class="row"><div class="effect">Texture Compression</div><div class="muted">Source PNG/EXR textures</div><div class="muted"><code>KHR_texture_basisu</code> (KTX2 container)</div><div class="muted">ETC1S (color) vs. UASTC (normal/ORM) → BC7/ETC2/ASTC VRAM</div><div class="confidence med">FLIP + VRAM</div></div>
+  </div>
+</section>
+
+<!-- TAB 6: EVIDENCE PACKAGE & PRODUCTION GATE -->
+<section id="architecture" class="view">
+  <div class="section-intro">
+    <div class="micro">Reproducible Benchmark Output &amp; Asset Gate</div>
+    <h2>Standardized <code>benchmark/</code> evidence package &amp; 3-state gate.</h2>
+    <p>An asset is never marked production-ready simply because a GLB opened without console errors. Every benchmark run produces a reproducible artifact bundle and receives a <strong>PASS</strong>, <strong>CONDITIONAL</strong>, or <strong>FAIL</strong> decision.</p>
+  </div>
+
+  <div class="arch-grid">
+    <div class="research-card">
+      <div class="micro">Mandatory Benchmark Evidence Directory</div>
+      <p style="margin-bottom:12px">Retained for every Khronos feature test, Siloët material bench, and full gallery configuration:</p>
+      <div class="schema-box">
+<span class="c-head">benchmark/</span>
+├── <span class="c-key">reference/</span>
+│   └── <span class="c-val">cycles.png</span>              <span class="c-comment">// Ground-truth Cycles render (1920×1080 sRGB)</span>
+├── <span class="c-key">candidate/</span>
+│   └── <span class="c-val">babylon.png</span>             <span class="c-comment">// Pixel-aligned Babylon.js 9.35.0 capture</span>
+├── <span class="c-key">difference/</span>
+│   └── <span class="c-val">flip.png</span>                <span class="c-comment">// Per-pixel perceptual error map [0..1]</span>
+├── <span class="c-key">metrics/</span>
+│   └── <span class="c-val">results.json</span>            <span class="c-comment">// Mean FLIP, histogram, SSIM, PSNR, PPD, FLIP v1.7</span>
+├── <span class="c-key">validation/</span>
+│   └── <span class="c-val">gltf-validator.json</span>     <span class="c-comment">// Khronos glTF 2.0 schema &amp; extension audit</span>
+├── <span class="c-key">performance/</span>
+│   └── <span class="c-val">performance.json</span>        <span class="c-comment">// Avg/P95/P99 frame ms, GPU ms, draw calls, VRAM</span>
+└── <span class="c-key">decision/</span>
+    └── <span class="c-val">result.md</span>               <span class="c-comment">// PASS | CONDITIONAL | FAIL + documented deviations</span>
+      </div>
+    </div>
+
+    <div class="research-card">
+      <div class="micro">Benchmark Metadata Record &amp; Gate Rules</div>
+      <div class="schema-box" style="margin-bottom:14px">
+<span class="c-head">BenchmarkRecord</span>
+├── <span class="c-key">Versions</span>: <span class="c-val">Blender 4.5 | Babylon 9.35.0 | FLIP 1.7 + OS</span>
+├── <span class="c-key">Viewing</span>:  <span class="c-val">67 PPD (Desktop) | Separate Mobile PPD</span>
+├── <span class="c-key">Imaging</span>:  <span class="c-val">1920×1080 | sRGB | ToneMap | 5000K WB</span>
+└── <span class="c-key">Budget</span>:   <span class="c-val">Mean FLIP + Map + SSIM/PSNR + P95 Frame ms</span>
+      </div>
+      <h3 style="font-size:17px;margin:12px 0 6px">Three Production Gate Decisions</h3>
+      <ul class="spec-list">
+        <li><strong>PASS (Production Ready):</strong> Valid glTF, materials/lighting within perceptual error budget, no local hotspots, meets desktop/mobile frame targets.</li>
+        <li><strong>CONDITIONAL (Approved with Fix):</strong> Works via documented Babylon adaptation (e.g., Cycles UV1 lightmap, reflection probe, UASTC normal encoding).</li>
+        <li><strong>FAIL (Reject / Redesign):</strong> Broken UVs/normals, severe copper reflection mismatch, or misses frame budget without viable optimization.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 7: 5-LEVEL BENCHMARK LADDER -->
+<section id="priority" class="view">
+  <div class="section-intro">
+    <div class="micro">Progressive Validation Hierarchy (Levels 0 → 4)</div>
+    <h2>Isolate variables before benchmarking the full gallery.</h2>
+    <p>If we benchmark the full gallery immediately and get a high FLIP error, we won't know whether the cause is glTF export, copper anisotropy, indirect GI, or tone mapping. We climb a 5-level diagnostic ladder.</p>
+  </div>
+
+  <div class="tier-grid">
+    <div class="tier">
+      <span class="tier-badge p0">Level 0 · Khronos</span>
+      <h4>Standardized Features</h4>
+      <ul>
+        <li><strong>Metal-Rough Spheres:</strong> Base PBR response.</li>
+        <li><strong>ClearCoat &amp; Transmission:</strong> Extension translation.</li>
+        <li><strong>Anisotropy Disc / Barn Lamp:</strong> Directional reflections &amp; combined features.</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <span class="tier-badge p1">Level 1 &amp; 2 · Components</span>
+      <h4>Materials &amp; Light Zones</h4>
+      <ul>
+        <li><strong>Level 1 (M1–M6):</strong> Wood, Plaster, Copper, Mosaic, Black canvas, Metal.</li>
+        <li><strong>Level 2 (Zones A–D):</strong> Wall/ceiling bounce, floor contact, artwork spotlights, LED strips.</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <span class="tier-badge p2">Level 3 · Stress Test</span>
+      <h4>Copper &amp; Mosaic Ladder</h4>
+      <ul>
+        <li><strong>C1–C6 Variants:</strong> Material only → direct light → indirect GI → reflection probes → full lighting → KTX2 compressed textures.</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <span class="tier-badge p3">Level 4 · Full Gallery</span>
+      <h4>B0–B7 Config Matrix</h4>
+      <ul>
+        <li><strong>B0 Cycles Truth</strong> → <strong>B1</strong> Baseline → <strong>B2</strong> Calibrated Lights → <strong>B3</strong> Baked GI → <strong>B4</strong> Probes → <strong>B5</strong> AO/Shadows → <strong>B6</strong> KTX2 → <strong>B7</strong> Production Candidate.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:18px"><strong>Production Standard Six-Part Deliverable:</strong> (A) Asset Preparation → (B) Blender → glTF/GLB Export → (C) Khronos &amp; Babylon Validation → (D) Hybrid Rendering &amp; Color Management → (E) Controlled FLIP/SSIM/PSNR Benchmarking → (F) Desktop &amp; Mobile Performance Profiling.</div>
+</section>
+</main>
+
+<footer class="footer">Siloët Photorealism Production Standard · Built from "Establishing NVIDIA FLIP as a Visual-Fidelity Benchmark for Blender and Babylon.js Comparison" (Steps 1–6, Benchmark Specification &amp; Production Decision Rules). Click any node on the map or open the FLIP Lab to explore perceptual error maps and fidelity budgets.</footer>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const VISUALS = {
+    core: `<svg viewBox="0 0 360 110" style="width:100%;height:auto;display:block">
+      <rect x="8" y="22" width="76" height="64" rx="8" fill="#131c1e" stroke="#314245"/>
+      <text x="46" y="50" text-anchor="middle" fill="#f0efe7" font-size="10" font-weight="600">Cycles Truth</text>
+      <text x="46" y="65" text-anchor="middle" fill="#7f8d8c" font-size="8">1920×1080 sRGB</text>
+      <text x="98" y="58" text-anchor="middle" fill="#72e6b2" font-size="14">→</text>
+      <rect x="112" y="12" width="136" height="86" rx="10" fill="#10211d" stroke="#72e6b2"/>
+      <text x="180" y="32" text-anchor="middle" fill="#72e6b2" font-size="9.5" font-weight="600">BABYLON 9.35 PIPELINE</text>
+      <text x="180" y="49" text-anchor="middle" fill="#d8e3e1" font-size="8.5">1. Khronos Validated GLB</text>
+      <text x="180" y="63" text-anchor="middle" fill="#d8e3e1" font-size="8.5">2. UV1 Lightmap + Probes</text>
+      <text x="180" y="77" text-anchor="middle" fill="#d8e3e1" font-size="8.5">3. Locked Camera &amp; Color</text>
+      <text x="262" y="58" text-anchor="middle" fill="#72e6b2" font-size="14">→</text>
+      <rect x="276" y="22" width="76" height="64" rx="8" fill="#171f21" stroke="#e7d36f"/>
+      <text x="314" y="50" text-anchor="middle" fill="#e7d36f" font-size="10" font-weight="600">FLIP + Perf</text>
+      <text x="314" y="65" text-anchor="middle" fill="#8f9c9b" font-size="8">Fidelity Budget</text>
+    </svg>`,
+    flip: `<svg viewBox="0 0 360 110" style="width:100%;height:auto;display:block">
+      <rect x="14" y="12" width="332" height="86" rx="8" fill="#111518" stroke="#2c373a"/>
+      <text x="28" y="33" fill="#8d9998" font-size="9">Smooth Wall (FLIP ≈ 0.015)</text>
+      <rect x="130" y="46" width="100" height="34" rx="4" fill="#ff9f43" stroke="#fff"/>
+      <text x="180" y="67" text-anchor="middle" fill="#111" font-size="9" font-weight="700">COPPER (0.48)</text>
+      <text x="334" y="67" text-anchor="end" fill="#ee7b72" font-size="8.5" font-weight="600">← Spatial Map Catches It</text>
+    </svg>`,
+    khronos: `<svg viewBox="0 0 360 110" style="width:100%;height:auto;display:block">
+      <rect x="16" y="22" width="96" height="64" rx="7" fill="#131c1e" stroke="#7dc7ff"/>
+      <text x="64" y="48" text-anchor="middle" fill="#7dc7ff" font-size="9" font-weight="600">Level 0: Khronos</text>
+      <text x="64" y="62" text-anchor="middle" fill="#9da7a7" font-size="8">Barn Lamp / Spheres</text>
+      <text x="126" y="58" text-anchor="middle" fill="#e7d36f" font-size="13">→</text>
+      <rect x="140" y="22" width="96" height="64" rx="7" fill="#10211d" stroke="#72e6b2"/>
+      <text x="188" y="48" text-anchor="middle" fill="#72e6b2" font-size="9" font-weight="600">Level 1–3: Copper</text>
+      <text x="188" y="62" text-anchor="middle" fill="#9da7a7" font-size="8">Anisotropy + Mosaic</text>
+      <text x="250" y="58" text-anchor="middle" fill="#e7d36f" font-size="13">→</text>
+      <rect x="264" y="22" width="80" height="64" rx="7" fill="#171914" stroke="#e7d36f"/>
+      <text x="304" y="48" text-anchor="middle" fill="#e7d36f" font-size="9" font-weight="600">Level 4: Full</text>
+      <text x="304" y="62" text-anchor="middle" fill="#9da7a7" font-size="8">Siloët Gallery</text>
+    </svg>`,
+    lightmaps: `<svg viewBox="0 0 360 110" style="width:100%;height:auto;display:block">
+      <rect x="18" y="16" width="120" height="78" rx="8" fill="#10211d" stroke="#72e6b2"/>
+      <text x="78" y="42" text-anchor="middle" fill="#72e6b2" font-size="9.5" font-weight="600">Cycles Multi-Bounce GI</text>
+      <text x="78" y="58" text-anchor="middle" fill="#d8e3e1" font-size="8">Baked to UV1 Lightmap</text>
+      <text x="78" y="73" text-anchor="middle" fill="#8f9c9b" font-size="7.5">(Non-overlapping islands)</text>
+      <text x="158" y="58" text-anchor="middle" fill="#e7d36f" font-size="14">+</text>
+      <rect x="178" y="16" width="164" height="78" rx="8" fill="#121d24" stroke="#7dc7ff"/>
+      <text x="260" y="42" text-anchor="middle" fill="#7dc7ff" font-size="9.5" font-weight="600">Babylon Runtime Lights</text>
+      <text x="260" y="58" text-anchor="middle" fill="#d8e3e1" font-size="8">Direct Spotlights + Specular</text>
+      <text x="260" y="73" text-anchor="middle" fill="#8f9c9b" font-size="7.5">+ Reflection Probes on UV0</text>
+    </svg>`,
+    ktx2: `<svg viewBox="0 0 360 110" style="width:100%;height:auto;display:block">
+      <rect x="18" y="16" width="150" height="78" rx="8" fill="#131c1e" stroke="#7dc7ff"/>
+      <text x="93" y="42" text-anchor="middle" fill="#7dc7ff" font-size="9.5" font-weight="600">Color Data (sRGB)</text>
+      <text x="93" y="58" text-anchor="middle" fill="#d8e3e1" font-size="8">Base Color &amp; Emissive</text>
+      <text x="93" y="74" text-anchor="middle" fill="#72e6b2" font-size="8.5" font-weight="600">→ KTX2 ETC1S</text>
+      <rect x="192" y="16" width="150" height="78" rx="8" fill="#171914" stroke="#f1c96a"/>
+      <text x="267" y="42" text-anchor="middle" fill="#f1c96a" font-size="9.5" font-weight="600">Linear Surface Data</text>
+      <text x="267" y="58" text-anchor="middle" fill="#d8e3e1" font-size="8">Normal, Roughness, Metal, AO</text>
+      <text x="267" y="74" text-anchor="middle" fill="#e7d36f" font-size="8.5" font-weight="600">→ KTX2 UASTC</text>
+    </svg>`
+  };
+
+  const DATA = {
+    core: {
+      title: "Siloët Benchmark System", status: "Core Research Architecture", class: "core", visualKey: "core",
+      summary: "Establishes a reproducible, three-layer validation framework comparing Blender Cycles ground truth against Babylon.js 9.35.0: (1) Asset & glTF Contract Integrity, (2) Perceptual Rendering Equivalence via NVIDIA FLIP, and (3) Desktop/Mobile Runtime Viability.",
+      specs: ["Replaces subjective 'looks close enough' checks with pixel-aligned perceptual difference maps", "Pairs Mean FLIP + Spatial Error Map + SSIM/PSNR + P95 Frame Time", "Governs production readiness via PASS, CONDITIONAL, and FAIL gates"],
+      visual: "Separates visual fidelity benchmarking (fixed 1920×1080 resolution, 67 PPD) from runtime performance profiling (device-native resolution, P95 frame ms, VRAM).",
+      blender: "Cycles provides the ground-truth render and baked UV1 GI lightmap; glTF 2.0 serves as the validated interchange contract into Babylon.js 9.35.0.",
+      params: { "Reference": "Blender 4.5 Cycles", "Runtime": "Babylon.js 9.35.0", "Metric": "NVIDIA FLIP v1.7 (67 PPD)" },
+      confidence: "Complete methodological & production standard specification."
+    },
+    flip: {
+      title: "NVIDIA FLIP (v1.7)", status: "Primary Perceptual Metric", class: "core", visualKey: "flip",
+      summary: "FLIP evaluates image differences by approximating human visual perception rather than raw numerical pixel deltas—combining spatially filtered colour differences with edge/feature differences into a [0, 1] per-pixel error map.",
+      specs: ["Installable via pip install flip-evaluator (Python, C++, and CUDA implementations)", "Outputs both a spatial error map [0..1] and an aggregate Mean FLIP score", "Small differences on smooth plaster walls score low, while sharp edge/specular shifts on copper light up"],
+      visual: "Bright regions in the FLIP map pinpoint exact spatial defects (such as shifted copper highlights) that a whole-image average would conceal.",
+      blender: "Compare sRGB display-mapped PNGs of identical resolution and camera framing via flip --reference cycles.png --test babylon.png.",
+      params: { "Viewing Spec": "67 PPD (27\" 4K @ 70 cm)", "Summary Stat": "Mean FLIP + Spatial Map", "Companion": "SSIM + PSNR" },
+      confidence: "Established as primary metric (AC1 & AC4); project thresholds to be derived empirically.",
+      source: "NVlabs/flip on GitHub →", url: "https://github.com/NVlabs/flip"
+    },
+    khronos: {
+      title: "Khronos glTF 2.0 & Sample Assets", status: "Standardized Feature Contract", class: "core", visualKey: "khronos",
+      summary: "Uses official Khronos glTF Sample Assets as Level 0 isolated feature tests before benchmarking Siloët's copper and gallery scenes—separating glTF translation issues from Babylon rendering behavior.",
+      specs: ["Tests 4 core PBR families: Metallic-Roughness, Clearcoat, Anisotropy, and Transmission", "Uses Metal-Rough Spheres, ClearCoatTest, Transmission Test, and Anisotropy Barn Lamp", "Khronos glTF Validator acts as a mandatory pipeline gate before Babylon loading"],
+      visual: "Verifies whether stretched anisotropic reflections, clearcoat layers, and refractive transmission survive Blender → GLB → Babylon.",
+      blender: "Blender 4.5 exports glTF 2.0 (Z-up to Y-up handled automatically—do not manually rotate) and supports KHR_texture_transform.",
+      params: { "Extensions": "clearcoat, anisotropy, transmission", "Delivery": "Single-file .glb (prod) / .gltf (debug)", "Gate": "Khronos Validator JSON" },
+      confidence: "Strong — official Khronos specification & sample asset repository.",
+      source: "Khronos glTF Sample Assets →", url: "https://github.com/KhronosGroup/glTF-Sample-Assets"
+    },
+    lightmaps: {
+      title: "Hybrid GI & Baked Lightmaps", status: "Enclosed-Gallery Strategy", class: "core", visualKey: "lightmaps",
+      summary: "Because the Siloët gallery is enclosed and architecturally static, baking Cycles multi-bounce indirect GI into a dedicated UV1 lightmap while keeping direct lights and metallic reflections dynamic bridges the biggest gap between path tracing and WebGL.",
+      specs: ["Cycles bakes static wall-to-floor-to-artwork indirect bounce into an image texture", "Requires a dedicated, non-overlapping UV1 layout (Blender Lightmap Pack)", "Avoids relying on an HDRI for primary room illumination while preserving dynamic spotlights"],
+      visual: "Reproduces soft multi-bounce architectural illumination and contact darkening without paying per-frame WebGL GI costs.",
+      blender: "Bake indirect diffuse contribution in Cycles onto UV1, export GLB, and bind lightmapTexture in Babylon PBR materials.",
+      params: { "UV0": "Tiled wood/plaster/copper + normals", "UV1": "Unique non-overlapping lightmap", "Dynamic": "Spotlights + Reflection Probes" },
+      confidence: "Recommended candidate lighting architecture (Tests L1–L5) to validate via FLIP.",
+      source: "Babylon.js Lightmap Docs →", url: "https://doc.babylonjs.com/"
+    },
+    colormanage: {
+      title: "Camera & Color Equivalence", status: "Mandatory Pre-FLIP Lock", class: "support",
+      summary: "FLIP is invalid if camera framing, exposure, or display tone mapping differs between renders. Camera transform, vertical FOV, resolution (1920×1080), 5000 K white balance, and tone mapping must be locked before running FLIP.",
+      specs: ["Extract exact Blender camera transform and yfov via glTF—never match FOV by eye", "Lock canonical 1920×1080 resolution with no responsive viewport drift during fidelity tests", "Empirically compare Blender AgX vs. Babylon Standard, ACES, and Khronos PBR Neutral"],
+      visual: "Eliminates pixel shifts from misaligned cameras and prevents global brightness/contrast shifts from polluting FLIP scores.",
+      blender: "Enforce sRGB color encoding on Base Color/Emissive textures and linear data on Roughness, Metallic, Normal, AO, and Lightmaps.",
+      params: { "Resolution": "1920×1080 canonical", "White Balance": "5000 K locked", "Tone Maps": "AgX / Khronos PBR Neutral / ACES" },
+      confidence: "Mandatory control rule: never use FLIP to tune an uncontrolled render."
+    },
+    copper: {
+      title: "Copper & Mosaic Stress Test", status: "Primary Diagnostic Asset", class: "support",
+      summary: "The copper mosaic is Siloët's primary perceptual stress test (Level 3) because it simultaneously exercises metallic-roughness, authored tangents, directional anisotropy, reflection probes, baked GI, and tone mapping.",
+      specs: ["Anisotropic grooves stretch specular highlights directionally (modeled on Khronos Barn Lamp)", "Baked diffuse lightmaps cannot capture view-dependent metallic reflections—requires Reflection Probes", "Tested across 6 progressive variants (C1 Material → C6 Full Lighting + KTX2)"],
+      visual: "Reveals immediately whether Babylon preserves directional copper sheen, tangent orientation, and roughness fidelity.",
+      blender: "Export authored tangents from Blender and pair UV1 lightmaps with roughness-filtered Babylon Reflection Probes.",
+      params: { "Extension": "KHR_materials_anisotropy", "Reflections": "Prefiltered Env + Reflection Probe", "Ladder": "C1 through C6 isolation tests" },
+      confidence: "Critical Siloët validation target."
+    },
+    ktx2: {
+      title: "KTX2 / BasisU Compression", status: "Performance Optimization", class: "candidate", visualKey: "ktx2",
+      summary: "KTX2 transcodes textures into native GPU formats (BC7, ETC2, ASTC) so they stay compressed in VRAM—trading transcode CPU time and potential compression error for lower download size and GPU memory.",
+      specs: ["Use ETC1S encoding for sRGB color textures (Base Color, Emissive)", "Use higher-precision UASTC encoding for linear data/normal maps (Normal, Roughness, Metallic, AO)", "Never compress packed ORM channels as lossy JPEG"],
+      visual: "Protects copper normal maps and roughness highlights from block compression artifacts while cutting VRAM usage.",
+      blender: "Benchmark uncompressed PNG/GLB against KTX2 variants using FLIP delta + VRAM savings + decode time.",
+      params: { "Extension": "KHR_texture_basisu", "Color Mode": "ETC1S (sRGB)", "Data/Normal": "UASTC (Linear)" },
+      confidence: "Adopted conditionally wherever VRAM/load savings stay within the perceptual FLIP budget.",
+      source: "Babylon.js KTX2 Docs →", url: "https://doc.babylonjs.com/"
+    },
+    perf: {
+      title: "Performance & Fidelity Budget", status: "Runtime Viability Gate", class: "candidate",
+      summary: "Optimizations are governed by a strict Fidelity Budget: accept an optimization only when measured runtime/memory gains outweigh the measured FLIP increase against Cycles—never optimize for FPS alone.",
+      specs: ["Record full frame-time distribution (Avg, Median, P95, P99), GPU frame time, and draw calls", "Instrument via Babylon EngineInstrumentation and SceneInstrumentation (PerfCounter)", "Benchmark desktop and mobile separately at native target resolutions + DPR"],
+      visual: "Prevents frame-time spikes (18 ms → 40 ms) and ensures mobile viability without silently degrading visual fidelity.",
+      blender: "Compare progressive configurations B1 (Baseline) through B7 (Production Candidate) in a unified decision matrix.",
+      params: { "Timing": "Avg, Median, P95, P99 ms", "Complexity": "Draw calls, active meshes, RTs", "Rule": "Accept iff FLIP delta ≤ budget" },
+      confidence: "Core production standard decision rule."
+    },
+    limits: {
+      title: "Known Technical Limits", status: "Documented Constraints", class: "low",
+      summary: "Accounting for tool and engine limitations prevents false confidence: FLIP models visual masking imperfectly, RectAreaLight in Babylon casts no shadows, and browser GPU memory reporting varies by platform.",
+      specs: ["Babylon RectAreaLight does not cast shadows—pair with baked lightmaps or shadow-casting spots", "LDR-FLIP cannot evaluate raw HDR EXRs directly; use HDR-FLIP for bright highlight diagnostics", "Python FLIP maps can differ slightly at individual pixels across OSes (record OS + FLIP v1.7)"],
+      visual: "Ensures human visual inspection and HDR-FLIP diagnostics supplement automated LDR-FLIP scores.",
+      blender: "Use PIX on Windows/WebGPU when deep API-level GPU resource profiling is required.",
+      params: { "RectAreaLight": "No shadow map casting", "SSAO / SSR": "Screen-space approximations ≠ GI", "Caustics": "Out of scope for real-time WebGL" },
+      confidence: "Verified constraints documented in Steps 1–6."
+    },
+    ppd: {
+      title: "67 PPD Viewing Geometry", status: "Baseline Viewing Standard", class: "core",
+      summary: "FLIP sensitivity depends on Pixels Per Degree (PPD), calculated from physical monitor width, horizontal resolution, and observer viewing distance.",
+      specs: ["NVIDIA published baseline: ~67 PPD (69 cm wide 4K monitor viewed from 70 cm)", "Desktop and mobile have different display sizes and viewing distances—never mix PPD silently", "Record exact PPD alongside every FLIP score in metrics/results.json"],
+      visual: "Higher PPD magnifies fine texture/edge errors; lower PPD masks high-frequency differences.",
+      blender: "Adopt 67 PPD as Siloët's reproducible desktop baseline and define a separate mobile PPD profile.",
+      confidence: "Primary NVIDIA FLIP specification."
+    },
+    ldrhdr: {
+      title: "LDR-FLIP vs. HDR-FLIP", status: "Dynamic Range Evaluation", class: "support",
+      summary: "LDR-FLIP compares final sRGB display-mapped images, whereas HDR-FLIP evaluates linear HDR renders across multiple exposure-compensated tone maps.",
+      specs: ["Primary benchmark: LDR-FLIP on matching sRGB 1920×1080 final outputs", "Diagnostic benchmark: HDR-FLIP on linear EXRs to inspect specular highlights and reflections", "Simply passing an .exr filename to LDR-FLIP does not perform an HDR evaluation"],
+      visual: "Separates rendering fidelity errors from tone-mapping curve differences.",
+      blender: "Retain linear EXR renders from Cycles for HDR-FLIP root-cause analysis when highlights diverge.",
+      confidence: "Verified against NVIDIA HDR-FLIP documentation."
+    },
+    validator: {
+      title: "Khronos glTF Validator", status: "Mandatory Export Gate", class: "support",
+      summary: "Checks exported GLB/glTF files against the glTF 2.0 schema, verifying JSON structure, buffer accessors, image formats, UV sets, and material extensions before Babylon loads them.",
+      specs: ["Generates gltf-validator.json stored inside the benchmark evidence package", "Catches broken references, invalid tangent/normal accessors, and malformed extensions early", "Structural validity does not guarantee visual parity—must still pass FLIP"],
+      visual: "Prevents silent asset corruption from contaminating rendering benchmarks.",
+      blender: "Run immediately after Blender glTF 2.0 export; any blocking error routes back to asset fix.",
+      confidence: "Official Khronos Group validation tool."
+    },
+    babylon: {
+      title: "Babylon.js 9.35.0 Runtime", status: "Target WebGL Engine", class: "support",
+      summary: "Target real-time rendering runtime for Siloët, exposing glTF 2.0 PBR extensions, IBL, Reflection Probes, SSAO, RectAreaLight, image-processing tone mappers, and performance instrumentation.",
+      specs: ["Supports KHR_materials_anisotropy, clearcoat, transmission, volume, ior, and basisu", "Uses physically based inverse-square light falloff (candela/lumens) by default", "Exposes Khronos PBR Neutral, ACES, and Standard tone mapping"],
+      visual: "Approximates Cycles path tracing through rasterized PBR, baked lightmaps, and screen-space passes.",
+      blender: "Pin Babylon.js 9.35.0 in benchmark records so engine updates don't alter baseline results.",
+      confidence: "Verified against Babylon.js 9.35.0 documentation."
+    },
+    probes: {
+      title: "Reflection Probes & IBL", status: "Specular Strategy", class: "support",
+      summary: "While baked lightmaps handle static diffuse bounce, metallic copper and glossy frames require view-dependent specular reflections provided by prefiltered HDR environments and local Reflection Probes.",
+      specs: ["Roughness-aware probe filtering improves glossy reflection accuracy at extra GPU cost", "Screen-Space Reflections (SSR) miss off-screen gallery walls and cannot replace probes", "Keep environment intensity controlled so IBL doesn't wash out baked lightmap contrast"],
+      visual: "Restores realistic gallery reflections across the copper mosaic as the camera moves.",
+      blender: "Benchmark probe resolution and real-time filtering cost (Tests L3–L5 & B4).",
+      confidence: "Core component of the hybrid enclosed-gallery lighting model."
+    },
+    gate: {
+      title: "Production Gate & Evidence", status: "Governance Workflow", class: "core",
+      summary: "Every asset and scene configuration passes through a standardized gate (Khronos Validator → Controlled Render → FLIP + Perf → PASS/CONDITIONAL/FAIL) and outputs a self-contained benchmark/ folder.",
+      specs: ["Stores cycles.png, babylon.png, flip.png, results.json, gltf-validator.json, performance.json, result.md", "Documents every approved approximation (e.g., lightmap, probe, UASTC) in result.md", "Ensures any engineer can reproduce and audit why an asset was approved"],
+      visual: "Turns ad-hoc visual tweaks into an auditable engineering standard.",
+      blender: "Final output of the Celestium Photorealism Production Standard.",
+      confidence: "Complete production workflow specification."
+    }
+  };
+
+  function detail(node) {
+    const d = DATA[node] || DATA.core;
+    const badge = `<span class="badge ${d.class}"><span class="dot ${d.class === 'core' ? 'g' : d.class === 'support' ? 'b' : d.class === 'candidate' ? 'y' : 'r'}"></span>${d.status}</span>`;
+    const visHtml = d.visualKey && VISUALS[d.visualKey]
+      ? `<div class="visual-proof">${VISUALS[d.visualKey]}<div class="visual-proof-cap"><span>Visual mechanism diagram</span><button type="button" class="visual-proof-btn" data-open-lab="${node}">Simulate in FLIP Lab →</button></div></div>`
+      : "";
+    const specsHtml = d.specs ? `<div class="detail-section"><h3>Key Research Findings &amp; Specs</h3><ul class="spec-list">${d.specs.map(s => `<li>${s}</li>`).join("")}</ul></div>` : "";
+    const paramsHtml = d.params ? `<div class="detail-section"><h3>Benchmark Controls &amp; Parameters</h3><div class="kv-box">${Object.entries(d.params).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}</div></div>` : "";
+    return `<div class="kicker">Selected benchmark node</div>${badge}<h2>${d.title}</h2><p>${d.summary}</p>
+    ${visHtml}
+    ${specsHtml}
+    <div class="detail-section"><h3>Visual &amp; perceptual impact</h3><p>${d.visual || ""}</p></div>
+    <div class="detail-section"><h3>Cycles → Babylon execution</h3><p>${d.blender || ""}</p></div>
+    ${paramsHtml}
+    <div class="detail-section"><h3>Verification status</h3><p>${d.confidence}</p>${d.source ? `<a class="source" href="${d.url}" target="_blank">${d.source}</a>` : ""}</div>`;
+  }
+
+  document.getElementById("detail").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-open-lab]");
+    if (!btn) return;
+    const node = btn.getAttribute("data-open-lab");
+    showView("lab");
+    if (node === "lightmaps") setLightMode("hybrid");
+    else if (node === "ktx2") setTexMode("split");
+    else if (node === "flip") setViewMode("flip");
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  });
+
+  const REL = {
+    core: ["flip", "khronos", "lightmaps", "colormanage", "copper", "ktx2", "perf", "limits"],
+    flip: ["ppd", "ldrhdr", "colormanage", "copper", "perf"],
+    khronos: ["validator", "babylon", "copper", "colormanage"],
+    lightmaps: ["babylon", "probes", "copper", "perf"],
+    colormanage: ["flip", "khronos", "babylon", "limits"],
+    copper: ["khronos", "lightmaps", "probes", "flip", "ktx2"],
+    ktx2: ["khronos", "babylon", "copper", "perf"],
+    perf: ["flip", "lightmaps", "ktx2", "limits", "gate"],
+    limits: ["flip", "lightmaps", "perf", "ldrhdr"],
+    ppd: ["flip", "perf"],
+    ldrhdr: ["flip", "colormanage", "limits"],
+    validator: ["khronos", "gate"],
+    babylon: ["khronos", "lightmaps", "probes", "ktx2", "perf"],
+    probes: ["lightmaps", "copper", "babylon"],
+    gate: ["validator", "flip", "perf", "core"]
+  };
+
+  function shortLabel(key) {
+    const map = {
+      ppd: "67 PPD Viewing", ldrhdr: "LDR vs HDR-FLIP", validator: "glTF Validator", babylon: "Babylon 9.35.0",
+      probes: "Reflection Probes", gate: "Production Gate", flip: "NVIDIA FLIP", khronos: "Khronos glTF",
+      lightmaps: "Hybrid GI / Bake", colormanage: "Camera & Color", copper: "Copper & Mosaic", ktx2: "KTX2 / BasisU",
+      perf: "Fidelity Budget", limits: "Known Limits", core: "Siloët Benchmark"
+    };
+    return map[key] || DATA[key]?.title || key;
+  }
+
+  function relationshipLabel(from, to) {
+    const pairs = {
+      "flip-ppd": "67 PPD baseline", "flip-ldrhdr": "sRGB vs EXR", "flip-colormanage": "locked transform",
+      "flip-copper": "spatial hotspot", "flip-perf": "fidelity budget",
+      "khronos-validator": "schema gate", "khronos-babylon": "glTF 2.0 contract", "khronos-copper": "anisotropy ext",
+      "lightmaps-babylon": "UV1 lightmap", "lightmaps-probes": "diffuse + specular", "lightmaps-copper": "static bounce",
+      "ktx2-perf": "VRAM vs FLIP", "ktx2-copper": "UASTC normals", "perf-gate": "P95 frame budget",
+      "limits-lightmaps": "no RectArea shadow", "limits-flip": "masking limit"
+    };
+    return pairs[`${from}-${to}`] || pairs[`${to}-${from}`] || "connected standard";
+  }
+
+  function renderFocus(key) {
+    const related = REL[key] || [];
+    const fg = document.getElementById("focusGraph");
+    const og = document.getElementById("overviewGraph");
+    const mapHead = document.querySelector(".map-head");
+    if (mapHead) mapHead.style.display = "none";
+    og.style.display = "none";
+    fg.style.display = "block";
+    fg.innerHTML = "";
+
+    const bar = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    bar.innerHTML = `<foreignObject x="0" y="0" width="900" height="58">
+      <div xmlns="http://www.w3.org/1999/xhtml" class="focus-bar">
+        <button type="button" class="focus-back" id="focusBack">← Back to full map</button>
+        <span class="focus-crumb">Benchmark map / <strong>${DATA[key]?.title || key}</strong></span>
+        <span class="focus-title">${DATA[key]?.title || key}</span>
+      </div>
+    </foreignObject>`;
+    fg.appendChild(bar);
+
+    const cx = 450, cy = 340;
+    const positions = {};
+    const radius = Math.min(245, 100 + related.length * 18);
+    related.forEach((k, i) => {
+      const a = (-Math.PI / 2) + (i / related.length) * Math.PI * 2;
+      positions[k] = [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+    });
+
+    const edges = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    related.forEach(k => {
+      const [x, y] = positions[k];
+      const d = DATA[k] || {};
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", cx); line.setAttribute("y1", cy); line.setAttribute("x2", x); line.setAttribute("y2", y);
+      line.setAttribute("class", `focus-edge ${d.class || ""}`);
+      edges.appendChild(line);
+
+      const mx = (cx + x) / 2, my = (cy + y) / 2;
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", mx); label.setAttribute("y", my - 5); label.setAttribute("text-anchor", "middle");
+      label.setAttribute("class", "focus-edge-label");
+      label.textContent = relationshipLabel(key, k);
+      edges.appendChild(label);
+    });
+    fg.appendChild(edges);
+
+    const center = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    center.setAttribute("class", "focus-center");
+    center.innerHTML = `<circle cx="${cx}" cy="${cy}" r="56"/><text x="${cx}" y="${cy - 3}" text-anchor="middle" class="focus-label">${shortLabel(key)}</text><text x="${cx}" y="${cy + 17}" text-anchor="middle" class="focus-status">${DATA[key]?.status || "Benchmark node"}</text>`;
+    fg.appendChild(center);
+
+    related.forEach(k => {
+      const [x, y] = positions[k];
+      const d = DATA[k] || {};
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", `focus-node ${d.class || ""}`);
+      g.setAttribute("data-node", k);
+      g.innerHTML = `<circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y - 24}" text-anchor="middle">${shortLabel(k)}</text><text x="${x}" y="${y + 27}" text-anchor="middle" class="focus-small">${d.status || ""}</text>`;
+      g.addEventListener("click", () => renderFocus(k));
+      fg.appendChild(g);
+    });
+
+    document.getElementById("detail").innerHTML = detail(key);
+    const backBtn = document.getElementById("focusBack");
+    if (backBtn) backBtn.addEventListener("click", () => renderOverview());
+  }
+
+  function renderOverview() {
+    const fg = document.getElementById("focusGraph");
+    const og = document.getElementById("overviewGraph");
+    const mapHead = document.querySelector(".map-head");
+    if (mapHead) mapHead.style.display = "flex";
+    fg.style.display = "none"; fg.innerHTML = "";
+    og.style.display = "block";
+    document.getElementById("detail").innerHTML = detail("core");
+    document.querySelectorAll("#overviewGraph .node").forEach(n => n.classList.remove("selected"));
+    const coreNode = document.querySelector('#overviewGraph .node[data-node="core"]');
+    if (coreNode) coreNode.classList.add("selected");
+  }
+
+  document.querySelectorAll("#overviewGraph .node").forEach(el => {
+    el.addEventListener("click", () => renderFocus(el.dataset.node));
+  });
+
+  const cardMeta = {
+    flip: "pip install flip-evaluator · 67 PPD",
+    khronos: "glTF 2.0 + Sample Assets + Validator",
+    lightmaps: "Cycles UV1 GI bake + runtime lights",
+    colormanage: "1920×1080 · AgX / PBR Neutral",
+    copper: "KHR_materials_anisotropy + probes",
+    ktx2: "ETC1S (color) + UASTC (normal/ORM)",
+    perf: "P95 frame ms · draw calls · VRAM",
+    limits: "No RectArea shadow · masking bounds"
+  };
+
+  const cardData = ["flip", "khronos", "lightmaps", "colormanage", "copper", "ktx2", "perf", "limits"];
+  document.getElementById("cards").innerHTML = cardData.map(k => {
+    const d = DATA[k];
+    const cls = d.class === 'core' ? 'core-t' : d.class === 'support' ? 'support-t' : d.class === 'candidate' ? 'candidate-t' : 'low-t';
+    return `<div class="card" data-card="${k}"><div class="topline"><span class="status ${cls}">${d.status}</span><span>↗</span></div><h3>${d.title}</h3><p>${d.summary}</p><div class="meta">${cardMeta[k]}</div></div>`;
+  }).join("");
+
+  document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => {
+    showView("overview");
+    renderFocus(c.dataset.card);
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  }));
+
+  document.getElementById("detail").innerHTML = detail("core");
+
+  function showView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === id));
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.tab === id));
+    if (id === "lab") {
+      requestAnimationFrame(() => drawFlipLab());
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+  document.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => showView(p.dataset.tab)));
+
+  /* =========================================================================
+     INTERACTIVE NVIDIA FLIP ERROR MAP & FIDELITY BUDGET SIMULATOR
+     ========================================================================= */
+  const labState = { viewMode: "flip", light: "hybrid", tex: "split", ppd: 67, tone: 0 };
+  const slPpd = document.getElementById("slPpd");
+  const slTone = document.getElementById("slTone");
+
+  const VIEW_CAPTIONS = {
+    flip: "<strong>A · NVIDIA FLIP Perceptual Error Map (0.0 → 1.0):</strong> Dark violet/black indicates near-zero perceptual error; bright orange/yellow hotspots highlight differences a human observer notices at the selected PPD. Notice how switching from <em>Hybrid GI</em> to <em>Direct-only</em> lights up the wall/floor bounce, while <em>All ETC1S</em> corrupts the anisotropic copper highlights.",
+    split: "<strong>B · Split-Screen Comparison (Left: Cycles Ground Truth | Right: Babylon 9.35.0):</strong> Direct side-by-side comparison under locked 1920×1080 framing. Use the controls on the right to see how baked UV1 lightmaps restore warm wall-to-floor bounce and how tone-mapping drift shifts global contrast.",
+    babylon: "<strong>C · Babylon.js 9.35.0 Candidate Render:</strong> Shows the real-time WebGL output under your selected lighting and KTX2 texture compression settings.",
+    cycles: "<strong>D · Blender 4.5 Cycles Reference:</strong> Path-traced ground truth with multi-bounce global illumination, physical area lights, and full-precision uncompressed textures."
+  };
+
+  function setViewMode(mode) {
+    labState.viewMode = mode;
+    document.querySelectorAll("#viewModeBtns .preset-btn").forEach(b => b.classList.toggle("active", b.dataset.vmode === mode));
+    document.getElementById("vpCaption").innerHTML = VIEW_CAPTIONS[mode];
+    drawFlipLab();
+  }
+
+  function setLightMode(mode) {
+    labState.light = mode;
+    document.querySelectorAll("#lightBtns .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.light === mode));
+    drawFlipLab();
+  }
+
+  function setTexMode(mode) {
+    labState.tex = mode;
+    document.querySelectorAll("#texBtns .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tex === mode));
+    drawFlipLab();
+  }
+
+  document.querySelectorAll("#viewModeBtns .preset-btn").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.vmode)));
+  document.querySelectorAll("#lightBtns .seg-btn").forEach(b => b.addEventListener("click", () => setLightMode(b.dataset.light)));
+  document.querySelectorAll("#texBtns .seg-btn").forEach(b => b.addEventListener("click", () => setTexMode(b.dataset.tex)));
+  slPpd.addEventListener("input", () => { labState.ppd = +slPpd.value; drawFlipLab(); });
+  slTone.addEventListener("input", () => { labState.tone = +slTone.value; drawFlipLab(); });
+
+  const cCycles = document.createElement("canvas");
+  const cBabylon = document.createElement("canvas");
+  cCycles.width = cBabylon.width = 960;
+  cCycles.height = cBabylon.height = 540;
+  const ctxC = cCycles.getContext("2d");
+  const ctxB = cBabylon.getContext("2d");
+
+  function renderGalleryVariant(ctx, isCycles) {
+    const W = 960, H = 540;
+    const light = isCycles ? "cycles" : labState.light;
+    const tex = isCycles ? "raw" : labState.tex;
+    const toneShift = isCycles ? 0 : (labState.tone / 100) * 34;
+
+    const giWarmth = light === "cycles" ? 1 : light === "hybrid" ? 0.94 : light === "ibl" ? 0.62 : 0.25;
+    const wallR = Math.min(255, 168 + giWarmth * 34 - toneShift * 0.7);
+    const wallG = Math.min(255, 164 + giWarmth * 26 - toneShift * 0.65);
+    const wallB = Math.min(255, 160 + giWarmth * 14 - toneShift * 0.4);
+
+    ctx.fillStyle = `rgb(${wallR},${wallG},${wallB})`;
+    ctx.fillRect(0, 0, W, H);
+
+    const ceilGrad = ctx.createLinearGradient(0, 0, 0, 145);
+    ceilGrad.addColorStop(0, `rgb(${wallR * 0.78},${wallG * 0.79},${wallB * 0.82})`);
+    ceilGrad.addColorStop(1, `rgb(${wallR},${wallG},${wallB})`);
+    ctx.fillStyle = ceilGrad;
+    ctx.fillRect(0, 0, W, 145);
+
+    const floorY = 395;
+    const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
+    floorGrad.addColorStop(0, `rgb(${94 + giWarmth * 28 - toneShift * 0.4},${74 + giWarmth * 18 - toneShift * 0.35},${56 + giWarmth * 8 - toneShift * 0.3})`);
+    floorGrad.addColorStop(1, `rgb(${62 + giWarmth * 16},${48 + giWarmth * 10},${36 + giWarmth * 6})`);
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorY, W, H - floorY);
+
+    const aoStrength = light === "direct" ? 0.58 : 0.36;
+    const aoGrad = ctx.createLinearGradient(0, floorY - 14, 0, floorY + 18);
+    aoGrad.addColorStop(0, "rgba(15,12,10,0)");
+    aoGrad.addColorStop(0.5, `rgba(15,12,10,${aoStrength})`);
+    aoGrad.addColorStop(1, "rgba(15,12,10,0)");
+    ctx.fillStyle = aoGrad;
+    ctx.fillRect(0, floorY - 14, W, 32);
+
+    const spotAlpha = light === "ibl" ? 0.08 : 0.26;
+    const spotGrad = ctx.createRadialGradient(480, 235, 30, 480, 245, 290);
+    spotGrad.addColorStop(0, `rgba(255,244,224,${spotAlpha})`);
+    spotGrad.addColorStop(1, "rgba(255,244,224,0)");
+    ctx.fillStyle = spotGrad;
+    ctx.fillRect(140, 40, 680, 360);
+
+    [135, 705].forEach((fx, idx) => {
+      ctx.fillStyle = "rgba(15,14,12,0.28)";
+      ctx.fillRect(fx + 5, 162, 120, 155);
+      ctx.fillStyle = "#1c1f21";
+      ctx.fillRect(fx, 156, 120, 155);
+      ctx.fillStyle = idx === 0 ? `rgb(${44 - toneShift * 0.3},${52 - toneShift * 0.3},${56 - toneShift * 0.3})` : `rgb(${62 - toneShift * 0.3},${56 - toneShift * 0.3},${48 - toneShift * 0.3})`;
+      ctx.fillRect(fx + 10, 166, 100, 135);
+    });
+
+    const mx = 340, my = 128, mw = 280, mh = 210;
+    ctx.fillStyle = `rgba(18,12,8,${0.32 + giWarmth * 0.14})`;
+    ctx.fillRect(mx + 6, my + 8, mw, mh);
+
+    const copGrad = ctx.createLinearGradient(mx, my, mx + mw, my + mh);
+    copGrad.addColorStop(0, `rgb(${184 - toneShift},${106 - toneShift * 0.6},${68 - toneShift * 0.4})`);
+    copGrad.addColorStop(0.5, `rgb(${226 - toneShift},${142 - toneShift * 0.6},${94 - toneShift * 0.4})`);
+    copGrad.addColorStop(1, `rgb(${156 - toneShift},${86 - toneShift * 0.6},${52 - toneShift * 0.4})`);
+    ctx.fillStyle = copGrad;
+    ctx.fillRect(mx, my, mw, mh);
+
+    const tileCols = 7, tileRows = 5;
+    const tw = mw / tileCols, th = mh / tileRows;
+    for (let r = 0; r < tileRows; r++) {
+      for (let c = 0; c < tileCols; c++) {
+        const tx = mx + c * tw, ty = my + r * th;
+        const diag = (c + r) / (tileCols + tileRows);
+        let spec = Math.sin(diag * Math.PI);
+        if (tex === "etc1s") {
+          spec = ((c + r) % 2 === 0) ? spec * 0.45 : Math.min(1, spec * 1.35);
+        } else if (tex === "split") {
+          spec *= 0.96;
+        }
+        if (light === "direct") spec *= 0.55;
+
+        ctx.fillStyle = `rgba(255,214,178,${spec * 0.42})`;
+        ctx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+        ctx.strokeStyle = "rgba(58,28,14,0.45)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx + 1, ty + 1, tw - 2, th - 2);
+      }
+    }
+
+    if (giWarmth > 0.5) {
+      const bounceGrad = ctx.createRadialGradient(480, 425, 10, 480, 425, 145);
+      bounceGrad.addColorStop(0, `rgba(218,132,82,${0.22 * giWarmth})`);
+      bounceGrad.addColorStop(1, "rgba(218,132,82,0)");
+      ctx.fillStyle = bounceGrad;
+      ctx.fillRect(320, 395, 320, 90);
+    }
+  }
+
+  function flipColorRamp(err) {
+    const t = Math.max(0, Math.min(1, err));
+    if (t < 0.25) {
+      const u = t / 0.25;
+      return [14 + u * 68, 12 + u * 16, 28 + u * 88];
+    } else if (t < 0.55) {
+      const u = (t - 0.25) / 0.30;
+      return [82 + u * 138, 28 + u * 44, 116 - u * 36];
+    } else if (t < 0.85) {
+      const u = (t - 0.55) / 0.30;
+      return [220 + u * 34, 72 + u * 125, 80 - u * 45];
+    } else {
+      const u = (t - 0.85) / 0.15;
+      return [254, 197 + u * 55, 35 + u * 185];
+    }
+  }
+
+  function drawFlipLab() {
+    const canvas = document.getElementById("simCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    renderGalleryVariant(ctxC, true);
+    renderGalleryVariant(ctxB, false);
+
+    const W = canvas.width, H = canvas.height;
+    const dC = ctxC.getImageData(0, 0, W, H).data;
+    const dB = ctxB.getImageData(0, 0, W, H).data;
+    const out = ctx.createImageData(W, H);
+    const dOut = out.data;
+
+    const ppdGain = 0.65 + (labState.ppd - 35) / 75 * 0.75;
+    let sumErr = 0;
+    let copperPeak = 0;
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const dr = Math.abs(dC[i] - dB[i]) / 255;
+        const dg = Math.abs(dC[i + 1] - dB[i + 1]) / 255;
+        const db = Math.abs(dC[i + 2] - dB[i + 2]) / 255;
+
+        let err = (0.45 * dg + 0.35 * dr + 0.20 * db) * 2.4 * ppdGain;
+        err = Math.min(1, Math.pow(err, 0.88));
+        sumErr += err;
+
+        if (x >= 340 && x <= 620 && y >= 128 && y <= 338 && err > copperPeak) {
+          copperPeak = err;
+        }
+
+        if (labState.viewMode === "flip") {
+          const [fr, fg, fb] = flipColorRamp(err);
+          dOut[i] = fr; dOut[i + 1] = fg; dOut[i + 2] = fb; dOut[i + 3] = 255;
+        } else if (labState.viewMode === "cycles") {
+          dOut[i] = dC[i]; dOut[i + 1] = dC[i + 1]; dOut[i + 2] = dC[i + 2]; dOut[i + 3] = 255;
+        } else if (labState.viewMode === "babylon") {
+          dOut[i] = dB[i]; dOut[i + 1] = dB[i + 1]; dOut[i + 2] = dB[i + 2]; dOut[i + 3] = 255;
+        } else {
+          if (x < W / 2 - 1) {
+            dOut[i] = dC[i]; dOut[i + 1] = dC[i + 1]; dOut[i + 2] = dC[i + 2]; dOut[i + 3] = 255;
+          } else if (x <= W / 2 + 1) {
+            dOut[i] = 231; dOut[i + 1] = 211; dOut[i + 2] = 111; dOut[i + 3] = 255;
+          } else {
+            dOut[i] = dB[i]; dOut[i + 1] = dB[i + 1]; dOut[i + 2] = dB[i + 2]; dOut[i + 3] = 255;
+          }
+        }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+
+    const meanFlip = (sumErr / (W * H)).toFixed(3);
+    const vram = labState.tex === "raw" ? "118 MB" : labState.tex === "split" ? "42 MB" : "24 MB";
+    const baseMs = labState.light === "hybrid" ? 9.4 : labState.light === "ibl" ? 8.1 : 7.6;
+    const texMs = labState.tex === "raw" ? 1.8 : 0.0;
+    const frameMs = (baseMs + texMs).toFixed(1) + " ms";
+
+    document.getElementById("mFlip").textContent = meanFlip;
+    document.getElementById("mVram").textContent = vram;
+    document.getElementById("mMs").textContent = frameMs;
+
+    const lightNames = { direct: "Direct Only (L2)", ibl: "IBL Only (L3)", hybrid: "Hybrid GI (L5)" };
+    const texNames = { raw: "Uncompressed PNG", etc1s: "All ETC1S (Lossy)", split: "ETC1S + UASTC" };
+    document.getElementById("valLight").textContent = lightNames[labState.light];
+    document.getElementById("valTex").textContent = texNames[labState.tex];
+    document.getElementById("valPpd").textContent = `${labState.ppd} PPD`;
+    document.getElementById("valTone").textContent = labState.tone === 0 ? "Locked (0.0 EV)" : `Drift (+${(labState.tone / 100 * 0.8).toFixed(2)} EV)`;
+
+    const modeLabels = {
+      flip: `NVIDIA FLIP v1.7 · ${labState.ppd} PPD · ERROR MAP`,
+      split: "SPLIT VIEW · LEFT: CYCLES | RIGHT: BABYLON 9.35",
+      babylon: "BABYLON.JS 9.35.0 CANDIDATE · 1920×1080",
+      cycles: "BLENDER 4.5 CYCLES REFERENCE · GROUND TRUTH"
+    };
+    document.getElementById("hudMode").textContent = modeLabels[labState.viewMode];
+    document.getElementById("hudMetrics").textContent = `MEAN FLIP: ${meanFlip} · COPPER PEAK: ${copperPeak.toFixed(2)}`;
+  }
+
+  drawFlipLab();
+});
+</script>
+</body>
+</html>
