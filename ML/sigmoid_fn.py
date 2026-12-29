@@ -17,19 +17,24 @@ test_values = [
     1000
 ]
 
-def sigmoid(z: int | float)-> float:
-    if not isinstance((z),(int,float)) or isinstance((z),bool):
-        raise TypeError('Must be an integer or float')
-    if not math.isfinite(z):
-        raise ValueError("Value must be a finite number")
-    if z >= 0:
-       return 1 / (1 + math.exp(-z))
-    else:
-        return math.exp(z) / (1 + math.exp(z))
+def sigmoid(list_of_z: list[int | float]):
+    my_list = []
+    for z in list_of_z:
+        if not isinstance((z),(int,float)) or isinstance((z),bool):
+            raise TypeError('Must be an integer or float')
+        if not math.isfinite(z):
+            raise ValueError("Value must be a finite number")
+        if z >= 0:
+            result = 1 / (1 + math.exp(-z))
+            my_list.append(result)
+        else:
+            result = math.exp(z) / (1 + math.exp(z))
+            my_list.append(result)
+    return my_list
 
-for test in test_values:
-    try:
-        result = sigmoid(test)
-        print(result)
-    except (TypeError,ValueError) as e:
-        print(f'{test}: {e}')
+# for test in test_values:
+#     try:
+#         result = sigmoid(test)
+#         print(result)
+#     except (TypeError,ValueError) as e:
+#         print(f'{test}: {e}')

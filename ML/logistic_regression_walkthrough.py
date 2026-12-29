@@ -1,13 +1,5 @@
 import math
-
-
-X = [1, 2, 3, 4, 5, 6, 7, 8]
-y_true = [0, 0, 0, 1, 1, 1, 1, 1]
-w = 0.0
-b = 0.0
-learning_rate = 0.01
-Epochs = 100
-loss_history = []
+from sigmoid_fn import sigmoid
 
 
 def get_linear_output(w: int | float, x: list[int | float], b: int | float)-> list[float|int]:
@@ -15,23 +7,6 @@ def get_linear_output(w: int | float, x: list[int | float], b: int | float)-> li
     for i in x:
         z = w * i + b
         my_list.append(z)
-    return my_list
-
-linear_out = get_linear_output(w,X,b)
-
-def sigmoid_fn(list_of_z: list[int | float]):
-    my_list = []
-    for z in list_of_z:
-        if not isinstance((z),(int,float)) or isinstance((z),bool):
-            raise TypeError('Must be an integer or float')
-        if not math.isfinite(z):
-            raise ValueError("Value must be a finite number")
-        if z >= 0:
-            result = 1 / (1 + math.exp(-z))
-            my_list.append(result)
-        else:
-            result = math.exp(z) / (1 + math.exp(z))
-            my_list.append(result)
     return my_list
 
 
@@ -88,7 +63,7 @@ def train_one_step(x, weight,bias,y_true,learning_rate):
         raise ValueError('Y true and X must be of the same length')
     # foward pass 
     linear_outputs = get_linear_output(weight,x,bias)
-    preds = sigmoid_fn(linear_outputs)
+    preds = sigmoid(linear_outputs)
     
     # measure prediction loss
     losses,avg_loss = binary_cross_entropy(y_true,preds)
@@ -104,25 +79,4 @@ def train_one_step(x, weight,bias,y_true,learning_rate):
     return new_w,new_b,avg_loss,preds
 
 
-
-predictions = sigmoid_fn(linear_out)
     
-# print(binary_cross_entropy(y_true, predictions))
-
-test_cases = [
-    ("Untrained / flat baseline", X, 0.0, 0.0),
-    ("Boundary at x = 3.5 (matches y_true)", X, 1.5, -5.25),
-    ("Too confident / sharp step", X, 8.0, -28.0),
-    ("Shifted right (boundary at x = 6.5)", X, 1.5, -9.75),
-    ("Flipped / inverted relationship", X, -1.5, 5.25),
-    # ("Overflow stress test (extreme z)", [-1000, -50, 0, 50, 1000], 1.0, 0.0),
-]
-
-for name, x_vals, w_val, b_val in test_cases:
-    for epoch in range(Epochs):
-        new_weight,new_bias,average_loss,predictions = train_one_step(x_vals,w_val,b_val,y_true,0.01)
-        w_val = new_weight
-        b_val = new_bias
-        loss_history.append(average_loss)
-        if (epoch + 1) in [10,20,50,100]:
-            print(f'Epoch:{epoch + 1} - Loss: {average_loss:.6f} - Prediction: {predictions}')
